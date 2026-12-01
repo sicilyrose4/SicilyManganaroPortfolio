@@ -7,6 +7,17 @@
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <!-- Link previews (LinkedIn, Slack, iMessage…): the hero illustration, assets/images/og-image.png -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Sicily Manganaro">
+  <meta property="og:title" content="Workshop Social Block — Sicily Manganaro">
+  <meta property="og:description" content="A password-protected case study by Sicily Manganaro, product designer.">
+  <meta property="og:url" content="https://www.sicilymanganaro.com/social-block-locked.html">
+  <meta property="og:image" content="https://www.sicilymanganaro.com/assets/images/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Illustration of Sicily sitting at her desk with a laptop, surrounded by stars and design tools">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="robots" content="noindex">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -47,13 +58,17 @@
     <!-- data-password-gate: the project this unlocks (Social Block shares the Workshop password and unlock); data-next: where to go once unlocked -->
     <section class="lock" data-password-gate="workshop" data-next="social-block.html">
       <img class="lock__art" data-reveal src="assets/images/lock/password-protected.png" width="300" height="426" alt="Hand-drawn padlock">
+      <!-- Figma 783:9796 / 783:9846: the pill bursts into particles and the password shows in its place -->
+      <div class="lock__reveal-wrap" data-reveal>
+        <button class="lock__reveal" type="button">Click here to reveal password</button>
+        <p class="lock__password" aria-live="polite"></p>
+      </div>
       <h1 class="lock__title" data-reveal>This project is password protected.</h1>
       <form class="lock__form" data-reveal novalidate>
         <div class="lock__field">
           <label class="visually-hidden" for="project-password">Password</label>
-          <input class="lock__input" id="project-password" name="password" type="password" placeholder="Enter password" autocomplete="off" aria-describedby="password-hint" autofocus>
+          <input class="lock__input" id="project-password" name="password" type="password" placeholder="Enter password" autocomplete="off" autofocus>
           <p class="lock__error" role="alert" aria-live="assertive"></p>
-          <p class="lock__hint" id="password-hint">The password is at the top of my resume<br><span class="lock__hint-desk">(top right of the home page).</span><span class="lock__hint-phone">(in the navigation menu).</span></p>
         </div>
         <button class="outline-button lock__submit" type="submit">ENTER</button>
       </form>

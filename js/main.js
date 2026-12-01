@@ -241,6 +241,103 @@ if (gate) {
     input.focus();
   });
   input.addEventListener('input', () => { error.textContent = ''; });
+
+  // "Click here to reveal password" (Figma 783:9796 → 783:9846): the pill blows apart into particles
+  // that drift outward and fade, and "Password: …" fades in where it was.
+  const reveal = gate.querySelector('.lock__reveal');
+  const shown = gate.querySelector('.lock__password');
+  if (reveal && shown) {
+    let password = '';
+    try { password = atob(PROJECT_PASSWORDS[project]); } catch (err) {}
+    reveal.addEventListener('click', () => {
+      if (!password || reveal.classList.contains('is-gone')) return;
+      shown.innerHTML = `Password: <strong>${password}</strong>`;
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) burst(reveal);
+      reveal.classList.add('is-gone');
+      reveal.setAttribute('aria-hidden', 'true');
+      shown.classList.add('is-shown');
+      input.focus({ preventScroll: true });
+    });
+  }
+}
+
+// Draws the pill (its current color and label) onto a canvas, then breaks it into 2px specks that
+// fly outward from its center with a little upward drift, shrinking and fading over about a second.
+function burst(el) {
+  const wrap = el.parentElement;
+  const r = el.getBoundingClientRect();
+  const wr = wrap.getBoundingClientRect();
+  const cs = getComputedStyle(el);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = r.width, h = r.height;
+
+  // 1. the pill as an image, to sample colors from
+  const src = document.createElement('canvas');
+  src.width = Math.ceil(w * dpr); src.height = Math.ceil(h * dpr);
+  const s = src.getContext('2d');
+  s.scale(dpr, dpr);
+  s.fillStyle = cs.backgroundColor;
+  s.beginPath();
+  if (s.roundRect) s.roundRect(0, 0, w, h, h / 2); else s.rect(0, 0, w, h);
+  s.fill();
+  s.fillStyle = cs.color;
+  s.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  s.textAlign = 'center';
+  s.textBaseline = 'middle';
+  s.fillText(el.textContent.trim(), w / 2, h / 2 + 0.5);
+  const data = s.getImageData(0, 0, src.width, src.height).data;
+
+  // 2. the specks
+  const step = 2;
+  const parts = [];
+  for (let y = 0; y < h; y += step) {
+    for (let x = 0; x < w; x += step) {
+      const i = (Math.floor(y * dpr) * src.width + Math.floor(x * dpr)) * 4;
+      if (data[i + 3] < 128) continue;
+      const dx = (x - w / 2) / (w / 2), dy = (y - h / 2) / (h / 2);
+      const ang = Math.atan2(dy * 1.6, dx) + (Math.random() - 0.5) * 0.9;
+      const dist = 40 + Math.random() * 110 * (0.5 + Math.hypot(dx, dy) / 2);
+      parts.push({
+        x, y,
+        tx: Math.cos(ang) * dist,
+        ty: Math.sin(ang) * dist * 0.8 - 20 - Math.random() * 30,
+        c: `rgb(${data[i]},${data[i + 1]},${data[i + 2]})`,
+        delay: Math.random() * 180 + Math.abs(dx) * 60,
+        life: 650 + Math.random() * 500,
+      });
+    }
+  }
+
+  // 3. a canvas over the pill with room around it for the specks to travel
+  const pad = 170;
+  const cv = document.createElement('canvas');
+  cv.className = 'lock__burst';
+  cv.width = Math.ceil((w + pad * 2) * dpr); cv.height = Math.ceil((h + pad * 2) * dpr);
+  cv.style.width = `${w + pad * 2}px`; cv.style.height = `${h + pad * 2}px`;
+  cv.style.left = `${r.left - wr.left - pad}px`; cv.style.top = `${r.top - wr.top - pad}px`;
+  wrap.appendChild(cv);
+  const ctx = cv.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  const start = performance.now();
+  const ease = (t) => 1 - Math.pow(1 - t, 3);
+  const frame = (now) => {
+    const ms = now - start;
+    ctx.clearRect(0, 0, w + pad * 2, h + pad * 2);
+    let alive = 0;
+    for (const p of parts) {
+      const t = Math.min(Math.max((ms - p.delay) / p.life, 0), 1);
+      if (t >= 1) continue;
+      alive++;
+      const e = ease(t);
+      const size = step * (1 - t * 0.6);
+      ctx.globalAlpha = 1 - t;
+      ctx.fillStyle = p.c;
+      ctx.fillRect(pad + p.x + p.tx * e, pad + p.y + p.ty * e, size, size);
+    }
+    if (alive) requestAnimationFrame(frame); else cv.remove();
+  };
+  requestAnimationFrame(frame);
 }
 
 // Footer car (home page): the car rides the footer's road (the SVG path), wheels on the line and

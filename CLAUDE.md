@@ -11,6 +11,9 @@ Rebuild of sicilymanganaro.com. Designs live in Figma; code implements them.
 ## Favicon
 - The tab icon is the SM logo (`assets/images/logo-sm.svg`): `favicon.svg`, `favicon.ico` and `apple-touch-icon.png` (on #fcfcfc) at the root, linked right after `<title>` on every page (in `404.html`, after its `<base>` script). New pages need the same three `<link>` tags.
 
+## Link previews
+- Every page but `404.html` has Open Graph / Twitter tags right after its description (or after the favicon links on the lock pages): its own title and description, and the same image, `assets/images/og-image.png` (1200×630, the hero desk illustration and doodles composed at their hero positions on #fcfcfc). New pages need the same block with absolute `https://www.sicilymanganaro.com/` URLs.
+
 ## Rules
 - Match the Figma frames closely (spacing, type, color). Pull tokens into `:root` in `style.css`.
 - Never create original art, icons, or fonts — Sicily provides all assets. Use a clear placeholder and ask if something is missing.
@@ -25,6 +28,7 @@ Rebuild of sicilymanganaro.com. Designs live in Figma; code implements them.
 - When `workshop.html` is built, put this first in its `<head>` so it can't be opened without unlocking, and point the Workshop card on the home page at `workshop.html`:
   `<script>try { if (!sessionStorage.getItem('unlocked:workshop')) location.replace('workshop-locked.html'); } catch (e) { location.replace('workshop-locked.html'); }</script>`
 - This is a light gate only (static hosting): don't publish anything that must stay truly private.
+- Lock pages follow Figma 783:9796: a "Click here to reveal password" pill under the padlock (`.lock__reveal`) bursts into particles on click (a canvas drawn by `burst()` in `js/main.js`) and "Password: …" (Figma 783:9846) fades in where it was; the password is read from `PROJECT_PASSWORDS`, never written in the HTML. The home cards carry no "Password protected" pill (removed so the gate doesn't scare visitors off).
 
 ## Bone Dry case study
 - `bone-dry.html` (Figma 340:2951) is a light page on pure white with full-width dark/gray bands. All its styles are the `.bd-*` block at the end of `style.css`; comments there give the Figma y positions.
@@ -33,7 +37,7 @@ Rebuild of sicilymanganaro.com. Designs live in Figma; code implements them.
 - The playable game is embedded in an iframe from `https://sicilyrose4.github.io/bone-dry/` (repo `sicilyrose4/bone-dry`, source in `~/Documents/IXD 432/bone dry`). Updating the game there updates the embed.
 
 ## Work page and Bull Stock
-- **On hold (2026-10-21):** the Work page is out of the navigation. The home page shows Workshop, Social Block, Luna, Bone Dry, Drop, Bull Stock (in that order, no SEE MORE), and every back link reads BACK TO HOME → `index.html#work`. `work.html` still exists but nothing links to it.
+- **On hold (2026-10-21):** the Work page is out of the navigation. The home page shows Workshop, Social Block, Luna, Drop, Bone Dry, Bull Stock (in that order, no SEE MORE), and every back link reads BACK TO HOME → `index.html#work`. `work.html` still exists but nothing links to it.
 - `work.html` (Figma 200:1898): a grid of 501×276 tiles in `assets/images/work-page/`, cut whole from the Figma frame at 2x. Rebound, Depop and Fizz have no case study pages yet, so their tiles link to `in-progress.html`.
 - `bull-stock.html` has no Figma frame: its layout was approved from a mockup. It shares the Bone Dry `.bd-*` styles plus `.bs-*`. Images come from the group project's Figma file (`ny9fhUlVOT652zelldNh02`), read-only. Home card (Figma 717:8596, last on the page): background gradient, the logo (`assets/images/work/bull-stock-logo.svg`, Figma group 717:8962 with the export's backgrounds stripped) and two phone screens (`bull-stock-home.png` in front, `bull-stock-details.png` behind; 2x crops with their corners rounded, shadows in CSS). Its Try It section has the group's Figma prototype, then the coded prototype (`sicilyrose4.github.io/bull-stock`) with a note under it that Sicily rebuilt it on her own with Claude Code after the group project. Phones: the user journey (`.bs-journey__map`) is a sideways scroller at 1370px that runs edge to edge, starting lined up with the text, with a Swipe hint; the home card's two screens are sized to reach the card's bottom edge. From research to design puts each quote and text above its screen. Wireframes and Initial prototype swap their wide boards (`.bs-wide`) for the three screen groups cut from them (`wires-1..3.png`, `lofi-1..3.png` in `.bs-split`), stacked full width; re-cut both if the boards change.
 

@@ -262,63 +262,6 @@ a { color: inherit; text-decoration: none; }
   letter-spacing: -0.32px;
   font-variation-settings: "opsz" 14;
 }
-/* Password-protected pill (Figma 753:9415), between the text and the image on the Workshop cards */
-.project-card__lock {
-  display: inline-flex;
-  align-self: flex-start;
-  align-items: center;
-  gap: 10px;
-  height: 37px;
-  margin: 0;
-  padding: 0 16px;
-  border-radius: 44px;
-  background: var(--accent);
-  color: #fbfbfb;
-  font-family: var(--font-sans);
-  font-size: 16px;
-  letter-spacing: -0.32px;
-  font-variation-settings: "opsz" 14;
-}
-.project-card__lock svg { flex: none; }
-/* Hover tooltip to the right of the pill, with a tip pointing back at it (mouse/trackpad only).
-   Shadow matches the Workshop card screen's. */
-.project-card__lock { position: relative; }
-.project-card__lock::before,
-.project-card__lock::after {
-  position: absolute;
-  top: 50%;
-  background: #fff;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s, translate 0.2s;
-}
-.project-card__lock::after {
-  content: attr(data-tip);
-  left: calc(100% + 14px);
-  translate: -4px -50%;
-  padding: 6px 12px;
-  border-radius: 8px;
-  box-shadow: 0 3px 18px rgba(37, 46, 64, 0.18);
-  color: var(--ink);
-  font-size: 14px;
-  line-height: 20px;
-  white-space: nowrap;
-}
-/* the tip: a square turned 45°, drawn over the bubble's edge so only its point shows */
-.project-card__lock::before {
-  content: "";
-  z-index: 1;
-  left: calc(100% + 9px);
-  width: 12px;
-  height: 12px;
-  translate: -4px -50%;
-  rotate: 45deg;
-  box-shadow: -3px 3px 6px -2px rgba(37, 46, 64, 0.12);
-}
-@media (hover: hover) {
-  .project-card__lock:hover::before,
-  .project-card__lock:hover::after { opacity: 1; translate: 0 -50%; }
-}
 .project-card__media {
   position: relative;
   aspect-ratio: 1023 / 328;
@@ -898,8 +841,46 @@ a { color: inherit; text-decoration: none; }
 }
 /* art box = the padlock as Figma renders it (ink 653→787 × 226→423) plus 8px padding */
 .lock__art { width: 150px; margin-top: 84px; } /* art top 218 − back link bottom 134 */
+/* Reveal pill under the padlock (Figma 783:9796, y 448). Clicking it bursts the pill into particles
+   (a canvas drawn by js/main.js) and the password text (Figma 783:9846) fades in in the same spot. */
+.lock__reveal-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin-top: 17px; /* pill top 448 − art box bottom 431 */
+  height: 37px;
+}
+.lock__reveal-wrap > * { grid-area: 1 / 1; }
+.lock__reveal {
+  height: 37px;
+  padding: 0 26px;
+  border: 0;
+  border-radius: 42px;
+  background: var(--ink);
+  color: #fbfbfb;
+  font: 12px/17px var(--font-mono);
+  letter-spacing: -0.24px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+.lock__reveal:hover { background: var(--accent); }
+.lock__reveal:active { transform: scale(0.97); }
+.lock__reveal.is-gone { visibility: hidden; }
+.lock__password {
+  margin: 0;
+  color: var(--ink);
+  font: 12px/17px var(--font-mono);
+  letter-spacing: -0.24px;
+  opacity: 0;
+  filter: blur(6px);
+  transform: scale(0.96);
+  transition: opacity 0.6s ease 0.2s, filter 0.6s ease 0.2s, transform 0.6s ease 0.2s;
+}
+.lock__password.is-shown { opacity: 1; filter: none; transform: none; }
+.lock__password strong { font-weight: 500; -webkit-text-stroke: 0.4px currentColor; } /* DM Mono tops out at 500, so a hairline stroke makes it read bolder */
+.lock__burst { position: absolute; z-index: 2; pointer-events: none; }
 .lock__title {
-  margin: 31px 0 0; /* title top 462 − art bottom 431 */
+  margin: 38px 0 0; /* title top 523 − pill bottom 485 */
   height: 49px;
   color: var(--ink);
   font-family: var(--font-sans);
@@ -915,7 +896,7 @@ a { color: inherit; text-decoration: none; }
   gap: 20px;
   width: 606px;
   max-width: 100%;
-  margin-top: 87px; /* row top 598 − title box end 511 */
+  margin-top: 59px; /* row top 631 − title box end 572 */
   text-align: left;
 }
 .lock__field { position: relative; flex: 1 1 397px; min-width: 0; }
@@ -953,17 +934,12 @@ a { color: inherit; text-decoration: none; }
 .lock__error {
   position: absolute;
   left: 0;
-  top: 60px; /* right where the hint sits (under the 50px pill), which hides while this shows */
+  top: 60px; /* just under the 50px field */
   margin: 0;
   color: var(--error);
   font-size: 13px;
   line-height: 18px;
 }
-.lock__hint { margin: 10px 0 0; color: #72757a; font-family: var(--font-mono); font-size: 13px; line-height: 18px; } /* under the field, lined up with its left edge */
-.lock__field:has(.lock__error:not(:empty)) .lock__hint { visibility: hidden; } /* a wrong password's message takes its place */
-.lock__hint-phone { display: none; } /* below 768 the Resume link lives in the phone menu */
-@media (max-width: 767px) { .lock__hint-desk { display: none; } .lock__hint-phone { display: inline; } }
-.lock__field.is-wrong { animation: shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
 @keyframes shake {
   20%, 60% { transform: translateX(-7px); }
   40%, 80% { transform: translateX(7px); }
@@ -978,7 +954,6 @@ a { color: inherit; text-decoration: none; }
   .lock__form { flex-direction: column; align-items: stretch; margin-top: 48px; gap: 40px; }
   .lock__field { flex: none; } /* the 397px basis would otherwise become a height when stacked */
   .lock__submit { width: 100%; }
-  .lock__hint { font-size: 12px; line-height: 17px; } /* 13px wrapped the first line at 390 */
 }
 
 /* ---------- Drop case study (Figma 651:8736, "drop — draft") ---------- */
