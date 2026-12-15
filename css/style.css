@@ -2367,3 +2367,56 @@ a { color: inherit; text-decoration: none; }
 .wh-crit__img { border-radius: 0; overflow: visible; height: min(380px, 44vh); display: flex; align-items: flex-end; justify-content: flex-start; }
 .wh-crit__img img { width: auto; height: auto; max-width: 100%; max-height: 100%; aspect-ratio: auto; object-fit: contain; }
 @media (max-width: 767px) { .wh-crit__img { height: auto; max-height: 420px; } .wh-crit__img img { max-height: 420px; } }
+/* crit, calmer: each image is just the part the note is about, all at one modest height, centred in its column */
+.wh-crits { gap: 48px; }
+.wh-crit__img { height: min(260px, 32vh); align-items: center; justify-content: center; }
+.wh-crit__img img[src$="crit-3.png"] { width: min(170px, 100%); }
+.wh-crit__img img[src$="crit-2.png"] { width: min(300px, 100%); }
+.wh-crit figcaption { text-align: center; }
+.wh-crit q { font-size: 18px; line-height: 24px; }
+.wh-crit span { font-size: 15px; line-height: 22px; }
+@media (max-width: 767px) { .wh-crit__img { height: auto; max-height: 300px; } .wh-crit__img img { max-height: 300px; } }
+
+/* Whim: same margins and back link as the other case studies (Sicily, 2026-12-14). Everything sits in the shared
+   content column (.container: 1022px, gutters as elsewhere); the page starts 98px down like .bd/.ws, the intro 91px below the link. */
+.wh { --wh-col: min(var(--content-width), 100% - 2 * var(--gutter)); }
+.wh .back-link { color: #5b78b2; font-family: var(--font-mono); font-variation-settings: normal; }
+.wh-hero { padding: 98px 0 72px; }
+.wh-hero .wh-hero__grid { margin-top: 91px; }
+.wh-wrap, .wh-head, .wh-principles { width: var(--wh-col); }
+.wh-img { width: min(var(--w), var(--wh-col), 60vh * var(--r)); }
+.wh-img--board { width: min(var(--w), var(--wh-col), 52vh * var(--r)); }
+.wh-brand { width: min(800px, var(--wh-col), 38vh * 1004 / 520); }
+.wh-palette, .wh-type { width: min(900px, var(--wh-col)); }
+.wh-evo { width: min(940px, var(--wh-col), 58vh * 1177 / 541); }
+.wh-shellfig { width: min(760px, var(--wh-col)); }
+.wh-feature__text { width: 420px; }
+
+/* Crit: one note at a time; the dots switch between them (like the stack's dots) */
+.wh-crits { width: var(--wh-col); display: flex; flex-direction: column; align-items: center; gap: 40px; }
+.wh-crits__stage { width: 100%; display: grid; }
+.wh-crit { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 72px; }
+.wh-crit[hidden] { display: none; }
+.wh-crit .wh-crit__img { height: min(420px, 50vh); max-height: none; display: flex; align-items: center; justify-content: flex-end; }
+.wh-crit .wh-crit__img img { width: auto !important; height: auto; max-width: 100%; max-height: 100%; }
+.wh-crit figcaption { text-align: left; display: flex; flex-direction: column; gap: 16px; max-width: 400px; }
+.wh-crit q { font-family: var(--wh-slab); font-weight: 600; font-size: 30px; line-height: 38px; letter-spacing: -0.3px; }
+.wh-crit span { font-size: 17px; line-height: 27px; color: var(--wh-body); }
+@media (prefers-reduced-motion: no-preference) {
+  .wh-crit.is-active { animation: wh-crit-in 520ms cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+  @keyframes wh-crit-in { from { opacity: 0; translate: 0 14px; } }
+}
+.wh-crits__dots { display: flex; align-items: center; gap: 4px; }
+.wh-crits__dot { width: 28px; height: 28px; padding: 0; border: 0; background: none; display: grid; place-items: center; cursor: pointer; }
+.wh-crits__dot::before { content: ''; width: 8px; height: 8px; border-radius: 8px; background: #c7beb5; transition: width 300ms cubic-bezier(0.2, 0.7, 0.3, 1), background 200ms; }
+.wh-crits__dot[aria-selected="true"]::before { width: 26px; background: var(--wh-moss); }
+.wh-crits__dot:hover::before { background: var(--wh-stone); }
+.wh-crits__dot[aria-selected="true"]:hover::before { background: var(--wh-moss); }
+.wh-crits__dot:focus-visible { outline: 2px solid var(--wh-moss); outline-offset: 0; border-radius: 14px; }
+@media (max-width: 767px) {
+  .wh-crit { grid-template-columns: 1fr; gap: 28px; justify-items: center; }
+  .wh-crit .wh-crit__img { height: 340px; justify-content: center; }
+  .wh-crit figcaption { text-align: center; align-items: center; }
+  .wh-crit q { font-size: 24px; line-height: 31px; }
+}
+@media (max-width: 767px) { .wh-feature__text { width: var(--wh-col); max-width: 420px; } }

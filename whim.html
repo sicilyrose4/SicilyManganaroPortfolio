@@ -46,10 +46,10 @@
   <main class="wh">
     <!-- Hero (368:26) -->
     <section class="wh-hero wh-band wh-band--cream">
-      <div class="wh-wrap">
-        <a class="back-link wh-back" data-reveal href="index.html#work">
+      <div class="container">
+        <a class="back-link" data-reveal href="index.html#work">
           <svg class="back-link__icon" width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="0.75" y="0.75" width="34.5" height="34.5" rx="17.25" stroke="currentColor" stroke-width="1.5"/><path transform="translate(-0.5 0)" d="M19.25 11C19.25 10.5858 18.9142 10.25 18.5 10.25C18.0858 10.25 17.75 10.5858 17.75 11L18.5 11L19.25 11ZM17.9697 27.5303C18.2626 27.8232 18.7374 27.8232 19.0303 27.5303L23.8033 22.7574C24.0962 22.4645 24.0962 21.9896 23.8033 21.6967C23.5104 21.4038 23.0355 21.4038 22.7426 21.6967L18.5 25.9393L14.2574 21.6967C13.9645 21.4038 13.4896 21.4038 13.1967 21.6967C12.9038 21.9896 12.9038 22.4645 13.1967 22.7574L17.9697 27.5303ZM18.5 11L17.75 11L17.75 27L18.5 27L19.25 27L19.25 11L18.5 11Z" fill="currentColor"/></svg>
-          Back to home
+          BACK TO HOME
         </a>
         <div class="wh-hero__grid">
           <div class="wh-hero__text">
@@ -277,10 +277,17 @@
         <h2 class="wh-h2" data-reveal>Crit shaped the app.</h2>
         <p class="wh-lede" data-reveal>Critique influenced both the UX and the UI. A few of the notes, and what they became:</p>
       </header>
-      <div class="wh-wrap wh-crits">
-        <figure class="wh-crit" data-reveal><div class="wh-crit__img"><img src="assets/images/whim/crit-1.png" width="1084" height="1422" alt="The stack with the next card peeking out and dots up the side" loading="lazy"></div><figcaption><q>Make it clear that it is a scrollable stack of content.</q><span>The next card peeks out, and dots up the side show where you are.</span></figcaption></figure>
-        <figure class="wh-crit" data-reveal><div class="wh-crit__img"><img src="assets/images/whim/crit-2.png" width="1026" height="1609" alt="Sources in Settings, each with a switch" loading="lazy"></div><figcaption><q>What sources is it pulling from?</q><span>Sources in Settings: a switch for every place Whim pulls from.</span></figcaption></figure>
-        <figure class="wh-crit" data-reveal><div class="wh-crit__img"><img src="assets/images/whim/crit-3.png" width="1044" height="1098" alt="The I have… time filter" loading="lazy"></div><figcaption><q>You should be able to set how much time you have.</q><span>Saved has an “I have…” filter, and “I usually have” in Settings sets it for your stack.</span></figcaption></figure>
+      <div class="wh-crits" data-crits data-reveal>
+        <div class="wh-crits__stage">
+          <figure class="wh-crit is-active" id="wh-crit-1" role="tabpanel" aria-labelledby="wh-crit-tab-1"><div class="wh-crit__img"><img src="assets/images/whim/crit-1.png" width="1084" height="1422" alt="The stack with the next card peeking out and dots up the side" loading="lazy"></div><figcaption><q>Make it clear that it is a scrollable stack of content.</q><span>The next card peeks out, and dots up the side show where you are.</span></figcaption></figure>
+          <figure class="wh-crit" id="wh-crit-2" role="tabpanel" aria-labelledby="wh-crit-tab-2" hidden><div class="wh-crit__img"><img src="assets/images/whim/crit-2.png" width="1026" height="1609" alt="Sources in Settings, each with a switch" loading="lazy"></div><figcaption><q>What sources is it pulling from?</q><span>Sources in Settings: a switch for every place Whim pulls from.</span></figcaption></figure>
+          <figure class="wh-crit" id="wh-crit-3" role="tabpanel" aria-labelledby="wh-crit-tab-3" hidden><div class="wh-crit__img"><img src="assets/images/whim/crit-3.png" width="1044" height="1098" alt="The I have… time filter" loading="lazy"></div><figcaption><q>You should be able to set how much time you have.</q><span>Saved has an “I have…” filter, and “I usually have” in Settings sets it for your stack.</span></figcaption></figure>
+        </div>
+        <div class="wh-crits__dots" role="tablist" aria-label="Crit notes">
+          <button class="wh-crits__dot" type="button" role="tab" id="wh-crit-tab-1" aria-controls="wh-crit-1" aria-selected="true" aria-label="Note 1 of 3"></button>
+          <button class="wh-crits__dot" type="button" role="tab" id="wh-crit-tab-2" aria-controls="wh-crit-2" aria-selected="false" aria-label="Note 2 of 3" tabindex="-1"></button>
+          <button class="wh-crits__dot" type="button" role="tab" id="wh-crit-tab-3" aria-controls="wh-crit-3" aria-selected="false" aria-label="Note 3 of 3" tabindex="-1"></button>
+        </div>
       </div>
     </section>
 

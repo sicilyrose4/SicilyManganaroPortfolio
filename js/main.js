@@ -680,3 +680,28 @@ if (document.body.classList.contains('page-home')) {
   tabs.forEach((t, i) => t.addEventListener('click', () => { userTook = true; stopAuto(); go(i); }));
   new IntersectionObserver((es) => (es[0].isIntersecting ? startAuto() : stopAuto()), { threshold: 0.6 }).observe(bar);
 })();
+
+// Whim crit notes: one at a time; the dots (tabs) switch, arrow keys move between them
+(() => {
+  const box = document.querySelector('[data-crits]');
+  if (!box) return;
+  const tabs = [...box.querySelectorAll('[role="tab"]')];
+  const panels = tabs.map((t) => document.getElementById(t.getAttribute('aria-controls')));
+  const show = (i, focus) => {
+    tabs.forEach((t, k) => {
+      const on = k === i;
+      t.setAttribute('aria-selected', on);
+      t.tabIndex = on ? 0 : -1;
+      panels[k].hidden = !on;
+      panels[k].classList.toggle('is-active', on);
+    });
+    if (focus) tabs[i].focus();
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => show(i));
+    t.addEventListener('keydown', (e) => {
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (d) { e.preventDefault(); show((i + d + tabs.length) % tabs.length, true); }
+    });
+  });
+})();
