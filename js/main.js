@@ -716,3 +716,20 @@ if (document.body.classList.contains('page-home')) {
   if (!ww || !('IntersectionObserver' in window)) { ww && ww.classList.add('is-playing'); return; }
   new IntersectionObserver(([e]) => ww.classList.toggle('is-playing', e.isIntersecting), { threshold: 0.35 }).observe(ww);
 })();
+
+// Whim principle cards: while on screen, each card takes its hover look in turn; hovering a card
+// stops the cycle (that card shows its own hover) and it picks up again from the next card after.
+(() => {
+  const grid = document.querySelector('.wh-principles');
+  if (!grid || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cards = [...grid.querySelectorAll('.wh-card')];
+  let i = -1, timer = null, inView = false, hovering = false;
+  const clear = () => cards.forEach((c) => c.classList.remove('is-hot'));
+  const step = () => { clear(); i = (i + 1) % cards.length; cards[i].classList.add('is-hot'); };
+  const start = () => { if (timer || !inView || hovering) return; step(); timer = setInterval(step, 1800); };
+  const stop = () => { clearInterval(timer); timer = null; };
+  grid.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'mouse') return; hovering = true; stop(); clear(); });
+  grid.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'mouse') return; hovering = false; start(); });
+  cards.forEach((c, k) => c.addEventListener('pointerenter', () => { if (hovering) i = k; }));
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; inView ? start() : (stop(), clear()); }, { threshold: 0.5 }).observe(grid);
+})();

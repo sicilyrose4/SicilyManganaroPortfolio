@@ -2534,3 +2534,13 @@ a { color: inherit; text-decoration: none; }
   .wh-close__scan p { font-size: 13px; }
   .wh-close .wh-btn { flex: none; font-size: 17px; padding-inline: 20px; }
 }
+
+/* principle cards: one at a time each takes its hover look on its own (.is-hot, set by js/main.js);
+   pointing at a card stops the cycle and that card takes the focus instead */
+@media (prefers-reduced-motion: no-preference) {
+  .wh-principles > .wh-card.is-hot { --wh-cut: 24px; translate: 0 -6px; }
+  .wh-principles > .wh-card:nth-child(1).is-hot { background: #d8dac1; }
+  .wh-principles > .wh-card:nth-child(2).is-hot { background: #ddcbde; }
+  .wh-principles > .wh-card:nth-child(3).is-hot { background: hsl(18 26% 81%); }
+  .wh-principles > .wh-card:nth-child(4).is-hot { background: hsl(205 26% 81%); }
+}
