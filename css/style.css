@@ -2612,3 +2612,11 @@ a { color: inherit; text-decoration: none; }
 /* Process 06: the text starts where the shell photo does */
 .wh-head--sh { width: min(944px, var(--wh-col)); }
 .wh-sh { overflow-x: clip; }
+
+/* Process 04 (Figma 388:2856): a single strip of the moodboard across the content column */
+.wh-strip { display: block; width: var(--wh-col); }
+.wh-strip__img { display: block; width: 100%; height: auto; }
+@media (max-width: 767px) {
+  .wh-strip { width: 100%; overflow-x: auto; padding: 0 24px 10px; scrollbar-width: none; }
+  .wh-strip__img { width: auto; max-width: none; height: 180px; }
+}
