@@ -2490,3 +2490,8 @@ a { color: inherit; text-decoration: none; }
   .wh-under .wh-img { width: auto; }
   .wh-under__text { width: var(--wh-col); justify-self: center; }
 }
+/* Process 05: the old tab bar starts at the left margin, so the row and its hint start there too */
+@media (min-width: 768px) {
+  .wh-navs, .wh-navs__hint { width: var(--wh-col); }
+  .wh-navs { justify-content: flex-start; transform-origin: left center; }
+}
