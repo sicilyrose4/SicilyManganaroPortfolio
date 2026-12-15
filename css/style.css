@@ -373,7 +373,7 @@ a { color: inherit; text-decoration: none; }
 
 /* Whim: sand like the app, the tortoise logo on the left, Saved behind and Today's stack in front running off the bottom */
 .project-card--whim .project-card__media { background: #e8e2dd; }
-.project-card--whim .project-card__logo { left: calc(150 * var(--px)); top: calc(30 * var(--px)); width: calc(196 * var(--px)); }
+.project-card--whim .project-card__logo { left: calc(130 * var(--px)); top: calc(40 * var(--px)); width: calc(300 * var(--px)); }
 .project-card--whim .project-card__screen { left: calc(560 * var(--px)); top: calc(30 * var(--px)); width: calc(369 * var(--px)); height: calc(298 * var(--px)); }
 .project-card--whim .project-card__screen img {
   position: absolute; width: calc(220 * var(--px));
