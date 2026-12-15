@@ -2207,8 +2207,6 @@ a { color: inherit; text-decoration: none; }
 .wh-close__qr { width: 160px; border-radius: 16px; }
 
 /* See more projects in Whim's type */
-.wh-more .more__title { font-family: var(--wh-slab); font-weight: 600; font-size: 34px; line-height: 45px; letter-spacing: 0; color: var(--wh-ink); }
-.wh-more .back-link { color: var(--wh-moss); font-family: var(--wh-sans); }
 
 /* Slower, gentler scroll reveals on this page (the brand is slow) */
 @media (prefers-reduced-motion: no-preference) {
@@ -2517,4 +2515,22 @@ a { color: inherit; text-decoration: none; }
   .wh-crits__side { top: 170px; }
   .wh-crits__side.more__arrow--prev { left: -12px; }
   .wh-crits__side.more__arrow--next { right: -12px; }
+}
+
+/* closing: everything sits in the title's width; the QR code (and its address) lines up with the
+   title's left edge, Try the app with its right edge */
+.wh-close__inner { width: fit-content; max-width: var(--wh-col); margin: 0 auto; display: flex; flex-direction: column; gap: 36px; text-align: left; }
+.wh-close__row { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+.wh-close__scan { display: flex; flex-direction: column; gap: 12px; }
+.wh-close__scan p { font-size: 15px; line-height: 22px; color: var(--wh-sand); }
+@media (max-width: 767px) {
+  .wh-close__inner { width: var(--wh-col); gap: 28px; }
+  .wh-close__title { padding-inline: 0; }
+  .wh-close__qr { width: 110px; }
+}
+@media (max-width: 767px) {
+  .wh-close__row { gap: 16px; }
+  .wh-close__scan { min-width: 0; }
+  .wh-close__scan p { font-size: 13px; }
+  .wh-close .wh-btn { flex: none; font-size: 17px; padding-inline: 20px; }
 }
