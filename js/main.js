@@ -796,3 +796,40 @@ if (document.body.classList.contains('page-home')) {
   };
   requestAnimationFrame(frame);
 })();
+
+/* Whim, phones: the side-scrolling strips (desktop -> phone, the five screens, the moodboard, the stack evolution)
+   drift slowly on their own, back and forth, while on screen. A touch, drag or wheel takes over; the drift
+   picks up again from wherever the user left it a few seconds later. */
+(() => {
+  const strips = document.querySelectorAll('.wh-pan, .wh-evo');
+  if (!strips.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const phone = window.matchMedia('(max-width: 767px)');
+  const SPEED = 22, HOLD = 1200, IDLE = 2500;
+  strips.forEach((el) => {
+    let pos = 0, dir = 1, last = 0, visible = false, userUntil = 0, holdUntil = 0, set = -1, raf = 0;
+    const user = (ms = IDLE) => { userUntil = performance.now() + ms; el.classList.remove('is-drifting'); };
+    ['pointerdown', 'touchstart', 'wheel'].forEach((t) => el.addEventListener(t, () => user(60000), { passive: true }));
+    ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach((t) => el.addEventListener(t, () => user(), { passive: true }));
+    el.addEventListener('wheel', () => { clearTimeout(el._w); el._w = setTimeout(() => user(), 150); }, { passive: true });
+    el.addEventListener('scroll', () => {
+      if (Math.abs(el.scrollLeft - set) > 2) { pos = el.scrollLeft; if (userUntil < performance.now() + IDLE) user(); }
+    }, { passive: true });
+    const tick = (now) => {
+      raf = 0;
+      if (!visible || !phone.matches) return;
+      const dt = last ? Math.min(now - last, 64) : 0; last = now;
+      const max = el.scrollWidth - el.clientWidth;
+      if (max > 4 && now > userUntil && now > holdUntil) {
+        el.classList.add('is-drifting');
+        pos += dir * SPEED * dt / 1000;
+        if (pos >= max) { pos = max; dir = -1; holdUntil = now + HOLD; }
+        else if (pos <= 0) { pos = 0; dir = 1; holdUntil = now + HOLD; }
+        el.scrollLeft = pos; set = el.scrollLeft;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    const start = () => { if (!raf && visible && phone.matches) { last = 0; raf = requestAnimationFrame(tick); } };
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; start(); }, { threshold: 0.3 }).observe(el);
+    phone.addEventListener('change', start);
+  });
+})();
