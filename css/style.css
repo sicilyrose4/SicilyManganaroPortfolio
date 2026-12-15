@@ -2510,7 +2510,7 @@ a { color: inherit; text-decoration: none; }
 
 /* crit notes: the portfolio's carousel arrows (.more__arrow) either side of the notes */
 .wh-crits__stage { position: relative; }
-.wh-crits__side { z-index: 2; --bg: var(--wh-sand); }
+.wh-crits__side { z-index: 2; --bg: var(--wh-sand); color: var(--wh-forest); }
 @media (max-width: 767px) {
   .wh-crits__side { top: 170px; }
   .wh-crits__side.more__arrow--prev { left: -12px; }
