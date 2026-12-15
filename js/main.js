@@ -741,3 +741,48 @@ if (document.body.classList.contains('page-home')) {
   if (!('IntersectionObserver' in window)) { sh.classList.add('is-playing'); return; }
   new IntersectionObserver(([e]) => sh.classList.toggle('is-playing', e.isIntersecting), { threshold: 0.35 }).observe(sh);
 })();
+
+// Whim shell loop: the copied outline. Timed off the CSS loop (the outline-drawing animation), it appears over
+// the plate, slides right, then each of its six corners moves onto the save button's hexagon while the corners
+// round, the line fades and the inside fills green; the real button (with its bookmark) fades in on top.
+(() => {
+  const sh = document.querySelector('[data-sh]');
+  const path = sh && sh.querySelector('.wh-sh__morph path');
+  const clock = sh && sh.querySelector('.wh-sh__outline--on path');
+  if (!path || !clock || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const T = 12000;
+  // corners in order: top, upper left, lower left, bottom, lower right, upper right
+  const plate = [[65, 3.72], [3.5, 30.72], [3.5, 158.72], [65, 185.72], [129.5, 163.22], [129.5, 23.22]].map(([x, y]) => [x + 93.5, y + 74.28]);
+  const button = [[55, 0], [7.37, 27.5], [7.37, 82.5], [55, 110], [102.63, 82.5], [102.63, 27.5]].map(([x, y]) => [x + 519, y + 114]);
+  const SLIDE = 422, ROUND = 13.75;
+  const ease = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+  const seg = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+  const lerp = (a, b, p) => a + (b - a) * p;
+  const shape = (pts, r) => {
+    const n = pts.length; let d = '';
+    pts.forEach((c, i) => {
+      const p = pts[(i + n - 1) % n], q = pts[(i + 1) % n];
+      const toward = (o) => { const dx = o[0] - c[0], dy = o[1] - c[1], L = Math.hypot(dx, dy) || 1; return [c[0] + dx / L * r, c[1] + dy / L * r]; };
+      const a = toward(p), b = toward(q);
+      d += (i ? 'L' : 'M') + a[0].toFixed(2) + ' ' + a[1].toFixed(2) + 'Q' + c[0].toFixed(2) + ' ' + c[1].toFixed(2) + ' ' + b[0].toFixed(2) + ' ' + b[1].toFixed(2);
+    });
+    return d + 'Z';
+  };
+  const frame = () => {
+    requestAnimationFrame(frame);
+    if (!sh.classList.contains('is-playing')) return;
+    const anim = clock.getAnimations()[0];
+    if (!anim || anim.currentTime == null) return;
+    const t = (anim.currentTime % T) / T * 100;
+    const show = seg(t, 21.7, 23) * (1 - seg(t, 47, 48));
+    const slide = ease(seg(t, 23, 31.7));
+    const m = ease(seg(t, 35, 45));
+    const pts = plate.map(([x, y], i) => [lerp(x + SLIDE * slide, button[i][0], m), lerp(y, button[i][1], m)]);
+    path.setAttribute('d', shape(pts, ROUND * m));
+    path.style.opacity = show;
+    path.style.fill = `rgb(187 210 155 / ${m})`;
+    path.style.stroke = `rgb(${Math.round(lerp(255, 187, m))} ${Math.round(lerp(255, 210, m))} ${Math.round(lerp(255, 155, m))} / ${1 - m * m})`;
+    path.style.strokeWidth = lerp(7, 2, m);
+  };
+  requestAnimationFrame(frame);
+})();
