@@ -2544,3 +2544,9 @@ a { color: inherit; text-decoration: none; }
   .wh-principles > .wh-card:nth-child(3).is-hot { background: hsl(18 26% 81%); }
   .wh-principles > .wh-card:nth-child(4).is-hot { background: hsl(205 26% 81%); }
 }
+
+/* the hint sits centred under the new tab bar */
+.wh-tabbar-box { position: relative; }
+.wh-tabbar-box__hint { position: absolute; left: 50%; top: calc(100% + 26px); translate: -50% 0; margin: 0; white-space: nowrap;
+  font-size: 15px; line-height: 20px; color: var(--wh-moss); }
+@media (max-width: 767px) { .wh-tabbar-box__hint { top: calc(100% + 22px); } }
