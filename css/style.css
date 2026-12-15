@@ -2643,3 +2643,7 @@ a { color: inherit; text-decoration: none; }
 .wh-cta + .wh-meta { margin-top: 40px; }
 /* problem section: the scrolling social logos are quieter so the text leads */
 .wh-feed img { opacity: 0.4; }
+
+/* Whim: no lone words on the last line of any text block */
+.wh-band :is(p, figcaption, dd, li), .wh-hero__lede { text-wrap: pretty; }
+.wh-band :is(h1, h2, h3, q), .wh-hero__title { text-wrap: balance; }
