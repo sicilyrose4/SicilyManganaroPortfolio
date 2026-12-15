@@ -758,31 +758,41 @@ if (document.body.classList.contains('page-home')) {
   const ease = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
   const seg = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
   const lerp = (a, b, p) => a + (b - a) * p;
+  // corners use the button's own curve (a cubic whose handles sit 62% of the way to the corner), so the
+  // shape the copy ends on is exactly the button's
+  const K = 0.619;
   const shape = (pts, r) => {
     const n = pts.length; let d = '';
+    const f = (v) => v.toFixed(2);
     pts.forEach((c, i) => {
       const p = pts[(i + n - 1) % n], q = pts[(i + 1) % n];
-      const toward = (o) => { const dx = o[0] - c[0], dy = o[1] - c[1], L = Math.hypot(dx, dy) || 1; return [c[0] + dx / L * r, c[1] + dy / L * r]; };
-      const a = toward(p), b = toward(q);
-      d += (i ? 'L' : 'M') + a[0].toFixed(2) + ' ' + a[1].toFixed(2) + 'Q' + c[0].toFixed(2) + ' ' + c[1].toFixed(2) + ' ' + b[0].toFixed(2) + ' ' + b[1].toFixed(2);
+      const toward = (o, dist) => { const dx = o[0] - c[0], dy = o[1] - c[1], L = Math.hypot(dx, dy) || 1; return [c[0] + dx / L * dist, c[1] + dy / L * dist]; };
+      const a = toward(p, r), b = toward(q, r), h1 = toward(p, r * (1 - K)), h2 = toward(q, r * (1 - K));
+      d += (i ? 'L' : 'M') + f(a[0]) + ' ' + f(a[1]) + 'C' + f(h1[0]) + ' ' + f(h1[1]) + ' ' + f(h2[0]) + ' ' + f(h2[1]) + ' ' + f(b[0]) + ' ' + f(b[1]);
     });
     return d + 'Z';
   };
+  const easeOut = (p) => 1 - Math.pow(1 - p, 3);
+  const easeSoft = (p) => -(Math.cos(Math.PI * p) - 1) / 2;
   const frame = () => {
     requestAnimationFrame(frame);
     if (!sh.classList.contains('is-playing')) return;
     const anim = clock.getAnimations()[0];
     if (!anim || anim.currentTime == null) return;
     const t = (anim.currentTime % T) / T * 100;
-    const show = seg(t, 21.7, 23) * (1 - seg(t, 47, 48));
+    const show = seg(t, 21.7, 23) * (1 - seg(t, 49, 50.5));
     const slide = ease(seg(t, 23, 31.7));
-    const m = ease(seg(t, 35, 45));
+    const raw = seg(t, 35, 46);
+    const m = easeSoft(raw);                      // the corners travel on a soft, even curve
+    const round = easeOut(Math.min(1, raw / 0.6)); // corners round early, so it never looks sharp at the end
+    const fill = easeOut(Math.min(1, raw / 0.5));  // fills green in the first half
+    const line = 1 - easeOut(Math.min(1, raw / 0.45)); // the white line is gone before it gets small
     const pts = plate.map(([x, y], i) => [lerp(x + SLIDE * slide, button[i][0], m), lerp(y, button[i][1], m)]);
-    path.setAttribute('d', shape(pts, ROUND * m));
+    path.setAttribute('d', shape(pts, ROUND * round));
     path.style.opacity = show;
-    path.style.fill = `rgb(187 210 155 / ${m})`;
-    path.style.stroke = `rgb(${Math.round(lerp(255, 187, m))} ${Math.round(lerp(255, 210, m))} ${Math.round(lerp(255, 155, m))} / ${1 - m * m})`;
-    path.style.strokeWidth = lerp(7, 2, m);
+    path.style.fill = `rgb(187 210 155 / ${fill})`;
+    path.style.stroke = `rgb(255 255 255 / ${line})`;
+    path.style.strokeWidth = 7 * line + 0.01;
   };
   requestAnimationFrame(frame);
 })();

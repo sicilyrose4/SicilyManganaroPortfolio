@@ -2590,8 +2590,8 @@ a { color: inherit; text-decoration: none; }
   45%, 100% { stroke: #bbd29b; stroke-width: 2px; fill: rgb(187 210 155 / 1); }
 }
 @keyframes wh-sh-hex {
-  0%, 44.5% { opacity: 0; animation-timing-function: ease-in-out; }
-  47.5%, 90% { opacity: 1; animation-timing-function: ease; }
+  0%, 45.5% { opacity: 0; animation-timing-function: ease-in-out; }
+  49%, 90% { opacity: 1; animation-timing-function: ease; }
   95%, 100% { opacity: 0; }
 }
 @keyframes wh-sh-arrow {
@@ -2605,8 +2605,8 @@ a { color: inherit; text-decoration: none; }
   95%, 100% { opacity: 0; transform: none; }
 }
 @keyframes wh-sh-corner {
-  0%, 58.3% { stroke-dashoffset: 1; opacity: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
-  63.3%, 90% { stroke-dashoffset: 0; opacity: 1; animation-timing-function: ease; }
+  0%, 52.5% { stroke-dashoffset: 1; opacity: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
+  57.5%, 90% { stroke-dashoffset: 0; opacity: 1; animation-timing-function: ease; }
   95%, 100% { stroke-dashoffset: 0; opacity: 0; }
 }
 /* Process 06: the text starts where the shell photo does */
