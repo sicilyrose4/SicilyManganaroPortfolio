@@ -2550,11 +2550,12 @@ a { color: inherit; text-decoration: none; }
 /* still (motion off): the finished frame */
 .wh-sh__outline { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
-  .wh-sh :is(.wh-sh__outline--on, .wh-sh__outline--on path, .wh-sh__outline--copy, .wh-sh__hex, .wh-sh__arrow, .wh-sh__tile, .wh-sh__corner path) { animation-duration: var(--t); animation-iteration-count: infinite; animation-fill-mode: both; animation-play-state: paused; }
-  .wh-sh.is-playing :is(.wh-sh__outline--on, .wh-sh__outline--on path, .wh-sh__outline--copy, .wh-sh__hex, .wh-sh__arrow, .wh-sh__tile, .wh-sh__corner path) { animation-play-state: running; }
+  .wh-sh :is(.wh-sh__outline--on, .wh-sh__outline--on path, .wh-sh__outline--copy, .wh-sh__outline--copy path, .wh-sh__hex, .wh-sh__arrow, .wh-sh__tile, .wh-sh__corner path) { animation-duration: var(--t); animation-iteration-count: infinite; animation-fill-mode: both; animation-play-state: paused; }
+  .wh-sh.is-playing :is(.wh-sh__outline--on, .wh-sh__outline--on path, .wh-sh__outline--copy, .wh-sh__outline--copy path, .wh-sh__hex, .wh-sh__arrow, .wh-sh__tile, .wh-sh__corner path) { animation-play-state: running; }
   .wh-sh__outline--on { animation-name: wh-sh-on; }
   .wh-sh__outline--on path { animation-name: wh-sh-draw; }
   .wh-sh__outline--copy { animation-name: wh-sh-copy; }
+  .wh-sh__outline--copy path { animation-name: wh-sh-copyfill; vector-effect: non-scaling-stroke; }
   .wh-sh__hex { animation-name: wh-sh-hex; }
   .wh-sh__arrow { animation-name: wh-sh-arrow; }
   .wh-sh__tile { animation-name: wh-sh-tile; }
@@ -2578,14 +2579,20 @@ a { color: inherit; text-decoration: none; }
 @keyframes wh-sh-copy {
   0%, 21.7% { opacity: 0; transform: none; animation-timing-function: ease-out; }
   23% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
-  31.7%, 35% { opacity: 1; transform: translateX(317.3%); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
-  43.3% { opacity: 0; transform: translateX(311.3%) scale(0.69, 0.57); }
-  100% { opacity: 0; transform: translateX(311.3%) scale(0.69, 0.57); }
+  31.7%, 35% { opacity: 1; transform: translateX(317.3%); animation-timing-function: cubic-bezier(0.6, 0, 0.3, 1); }
+  45% { opacity: 1; transform: translateX(311.3%) scale(0.754, 0.566); animation-timing-function: linear; }
+  48%, 100% { opacity: 0; transform: translateX(311.3%) scale(0.754, 0.566); }
+}
+/* while it shrinks to the button's size, the copy's line thins and turns green and its inside fills green,
+   so it arrives as the button's shape; the real button (rounded corners, bookmark) then fades in on top */
+@keyframes wh-sh-copyfill {
+  0%, 35% { stroke: #fff; stroke-width: 7px; fill: rgb(187 210 155 / 0); animation-timing-function: cubic-bezier(0.6, 0, 0.3, 1); }
+  45%, 100% { stroke: #bbd29b; stroke-width: 2px; fill: rgb(187 210 155 / 1); }
 }
 @keyframes wh-sh-hex {
-  0%, 37% { opacity: 0; transform: scale(1.3, 1.6); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
-  45%, 90% { opacity: 1; transform: none; animation-timing-function: ease; }
-  95%, 100% { opacity: 0; transform: none; }
+  0%, 44% { opacity: 0; animation-timing-function: ease-in-out; }
+  48%, 90% { opacity: 1; animation-timing-function: ease; }
+  95%, 100% { opacity: 0; }
 }
 @keyframes wh-sh-arrow {
   0%, 41.7% { clip-path: inset(0 100% 0 0); opacity: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
