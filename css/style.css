@@ -372,7 +372,7 @@ a { color: inherit; text-decoration: none; }
 
 
 /* Whim: sand like the app, the tortoise logo on the left, Saved behind and Today's stack in front running off the bottom */
-.project-card--whim .project-card__media { background: #faf5ef; }
+.project-card--whim .project-card__media { background: #eef1e5; }
 .project-card--whim .project-card__logo { left: calc(170 * var(--px)); top: calc(73 * var(--px)); width: calc(220 * var(--px)); }
 .project-card--whim .project-card__screen { left: calc(560 * var(--px)); top: calc(30 * var(--px)); width: calc(369 * var(--px)); height: calc(298 * var(--px)); }
 .project-card--whim .project-card__screen img {
