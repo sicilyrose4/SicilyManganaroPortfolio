@@ -2638,3 +2638,8 @@ a { color: inherit; text-decoration: none; }
 }
 /* Process 07: the line starts where the first stack screen does */
 @media (min-width: 768px) { .wh-head--evo { width: min(940px, var(--wh-col), 58vh * 1177 / 541); } }
+/* hero: Try the app sits between the subhead and the type/timeline */
+.wh-hero__lede + .wh-cta { margin-top: 32px; }
+.wh-cta + .wh-meta { margin-top: 40px; }
+/* problem section: the scrolling social logos are quieter so the text leads */
+.wh-feed img { opacity: 0.4; }
