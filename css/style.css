@@ -2427,3 +2427,7 @@ a { color: inherit; text-decoration: none; }
 .wh-meta dd { font-family: var(--wh-sans); color: var(--wh-ink); }
 .wh-meta + .wh-cta { margin-top: 32px; }
 .wh-meta dd { margin-left: 0; }
+.wh-head--left { align-items: flex-start; text-align: left; }
+/* the features list: one column as wide as the widest row, centred; the label sits at its left edge */
+.wh-features { display: grid; justify-content: center; row-gap: 48px; }
+.wh-features > .wh-head--left { width: auto; margin-bottom: -8px; }
