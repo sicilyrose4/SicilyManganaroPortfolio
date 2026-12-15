@@ -2420,3 +2420,10 @@ a { color: inherit; text-decoration: none; }
   .wh-crit q { font-size: 24px; line-height: 31px; }
 }
 @media (max-width: 767px) { .wh-feature__text { width: var(--wh-col); max-width: 420px; } }
+/* Whim's project facts: the same list as the other case studies (.ws-meta), side by side under the intro */
+.wh-meta { width: auto; margin: 28px 0 0; display: flex; gap: 48px; }
+.wh-meta div + div { margin-top: 0; }
+.wh-meta dt { font-family: var(--wh-sans); color: var(--wh-stone); }
+.wh-meta dd { font-family: var(--wh-sans); color: var(--wh-ink); }
+.wh-meta + .wh-cta { margin-top: 32px; }
+.wh-meta dd { margin-left: 0; }
