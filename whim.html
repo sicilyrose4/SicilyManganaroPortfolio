@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Whim — Sicily Manganaro</title>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="description" content="Whim: an app that deals you a small daily stack of long-form content, picked for what you’re into, instead of an endless feed.">
+  <!-- Link previews (LinkedIn, Slack, iMessage…): the hero illustration, assets/images/og-image.png -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Sicily Manganaro">
+  <meta property="og:title" content="Whim — Sicily Manganaro">
+  <meta property="og:description" content="Whim: an app that deals you a small daily stack of long-form content, picked for what you’re into, instead of an endless feed.">
+  <meta property="og:url" content="https://www.sicilymanganaro.com/whim.html">
+  <meta property="og:image" content="https://www.sicilymanganaro.com/assets/images/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Illustration of Sicily sitting at her desk with a laptop, surrounded by stars and design tools">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Whim's own typefaces (Hepta Slab headings, Onest body) plus the site's DM fonts for the shared header/footer -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Hepta+Slab:wght@600&family=Onest:wght@400;500&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js" defer></script>
+  <script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="m-ok page-whim">
+  <div class="mgate" data-mobile-gate>
+    <div class="mgate__bar">
+      <a class="mgate__logo" href="index.html" aria-label="Sicily Manganaro — home"><img src="assets/images/logo-sm.svg" width="35" height="26.8086" alt=""></a>
+      <button class="mgate__toggle" type="button" aria-expanded="false" aria-controls="mgate-menu" aria-label="Open menu">
+        <svg class="mgate__icon" width="30" height="24" viewBox="0 0 30 24" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="mgate__line mgate__line--top" d="M1.25 6H28.75"/><path class="mgate__line mgate__line--mid" d="M1.25 12H28.75"/><path class="mgate__line mgate__line--bot" d="M1.25 18H28.75"/></g></svg>
+      </button>
+    </div>
+    <nav class="mgate__menu" id="mgate-menu" aria-label="Menu" hidden>
+      <a href="about.html">About</a>
+      <a href="mailto:sicilymanganaro@gmail.com">Contact</a>
+      <a href="assets/docs/sicily-manganaro-resume.pdf" target="_blank" rel="noopener">Resume</a>
+    </nav>
+  </div>
+
+  <!-- Figma QOL r9iLti5I0Z8nn3h0jpE2WL, frame 368:25 "Whim case study · story". Styles: the .wh-* block at the end of style.css. -->
+  <main class="wh">
+    <!-- Hero (368:26) -->
+    <section class="wh-hero wh-band wh-band--cream">
+      <div class="wh-wrap">
+        <a class="back-link wh-back" data-reveal href="index.html#work">
+          <svg class="back-link__icon" width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="0.75" y="0.75" width="34.5" height="34.5" rx="17.25" stroke="currentColor" stroke-width="1.5"/><path transform="translate(-0.5 0)" d="M19.25 11C19.25 10.5858 18.9142 10.25 18.5 10.25C18.0858 10.25 17.75 10.5858 17.75 11L18.5 11L19.25 11ZM17.9697 27.5303C18.2626 27.8232 18.7374 27.8232 19.0303 27.5303L23.8033 22.7574C24.0962 22.4645 24.0962 21.9896 23.8033 21.6967C23.5104 21.4038 23.0355 21.4038 22.7426 21.6967L18.5 25.9393L14.2574 21.6967C13.9645 21.4038 13.4896 21.4038 13.1967 21.6967C12.9038 21.9896 12.9038 22.4645 13.1967 22.7574L17.9697 27.5303ZM18.5 11L17.75 11L17.75 27L18.5 27L19.25 27L19.25 11L18.5 11Z" fill="currentColor"/></svg>
+          Back to home
+        </a>
+        <div class="wh-hero__grid">
+          <div class="wh-hero__text">
+            <h1 class="wh-hero__title" data-reveal>Stop doomscrolling.<br>Feed your brain.</h1>
+            <p class="wh-hero__lede" data-reveal>Whim deals you a small stack of long-form pieces each day, picked for what you’re into, and finds real answers to the questions you catch.</p>
+            <div class="wh-cta" data-reveal>
+              <a class="wh-btn" href="https://sicilyrose4.github.io/whim/" target="_blank" rel="noopener">Try the app <span aria-hidden="true">↗</span></a>
+              <p class="wh-cta__note">Free · no account · works in your phone’s browser</p>
+            </div>
+          </div>
+          <video class="wh-phone wh-phone--hero" data-reveal autoplay muted loop playsinline preload="auto" poster="assets/images/whim/poster-deal-end.jpg" aria-label="Whim's My stack screen dealing in a stack of cards">
+            <source src="assets/videos/whim/deal.mp4" type="video/mp4">
+          </video>
+        </div>
+      </div>
+    </section>
+
+    <!-- The problem (368:74). The two logo columns (375:764 left, 375:763 right) loop forever: left up, right down. -->
+    <section class="wh-band wh-band--forest wh-problem">
+      <div class="wh-feed wh-feed--up" aria-hidden="true"><div class="wh-feed__track"><img src="assets/images/whim/social-column.svg" width="51" height="529" alt=""><img src="assets/images/whim/social-column.svg" width="51" height="529" alt=""></div></div>
+      <div class="wh-feed wh-feed--down" aria-hidden="true"><div class="wh-feed__track"><img src="assets/images/whim/social-column.svg" width="51" height="529" alt=""><img src="assets/images/whim/social-column.svg" width="51" height="529" alt=""></div></div>
+      <header class="wh-head">
+        <p class="wh-kicker" data-reveal>THE PROBLEM</p>
+        <h2 class="wh-h2 wh-h2--53" data-reveal>I doomscroll too much.</h2>
+        <p class="wh-lede" data-reveal>For this project, we were asked to find a problem in our own lives and solve it with a digital tool. Mine: I’m constantly fed short-form content that leaves me feeling unfulfilled.</p>
+      </header>
+    </section>
+
+    <!-- The solution (368:79) -->
+    <section class="wh-band wh-band--cream">
+      <header class="wh-head">
+        <p class="wh-kicker" data-reveal>THE SOLUTION</p>
+        <h2 class="wh-h2 wh-h2--53" data-reveal>Whim feeds you long-form content that’s actually enriching.</h2>
+        <p class="wh-lede" data-reveal>It’s chosen for the things you’re into and the questions you ask it. I wanted Whim to go against a traditional feed.</p>
+      </header>
+      <div class="wh-wrap wh-principles">
+        <div class="wh-card wh-shell" data-reveal><h3>No infinite scroll</h3><p>A small stack each day, and then you’re done.</p></div>
+        <div class="wh-card wh-shell" data-reveal><h3>No autoplay</h3><p>Nothing plays until you choose it.</p></div>
+        <div class="wh-card wh-shell" data-reveal><h3>Long-form only</h3><p>Books, podcasts, documentaries, essays and long videos.</p></div>
+        <div class="wh-card wh-shell" data-reveal><h3>Made for you</h3><p>Picked for your interests and the questions you ask.</p></div>
+      </div>
+    </section>
+
+    <!-- The main features (368:97) -->
+    <section class="wh-band wh-band--sand">
+      <header class="wh-head"><p class="wh-kicker" data-reveal>THE MAIN FEATURES</p></header>
+      <div class="wh-wrap wh-features">
+        <div class="wh-feature">
+          <div class="wh-feature__text" data-reveal>
+            <p class="wh-label">01 · THE STACK</p>
+            <h3 class="wh-h3">Daily content stack, curated for you</h3>
+            <p class="wh-body">Each day Whim deals you seven new pieces to save or pass. You get one refresh a day, so fourteen pieces at most. When the stack runs out, you’re done.</p>
+          </div>
+          <video class="wh-phone" data-reveal data-inview-play muted loop playsinline preload="none" poster="assets/images/whim/poster-stack.jpg" aria-label="The stack: scrolling through today’s cards, letting one go and saving two">
+            <source src="assets/videos/whim/stack.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="wh-feature wh-feature--flip">
+          <video class="wh-phone" data-reveal data-inview-play muted loop playsinline preload="none" poster="assets/images/whim/poster-catch.jpg" aria-label="Catching a whim: typing a question and getting four pieces about it">
+            <source src="assets/videos/whim/catch.mp4" type="video/mp4">
+          </video>
+          <div class="wh-feature__text" data-reveal>
+            <p class="wh-label">02 · WHIMS</p>
+            <h3 class="wh-h3">Catch a passing thought.</h3>
+            <p class="wh-body">A whim is a question you want to catch before it leaves your mind. Whim finds four pieces about it, following your time and recency preferences, and you can save them or let them go.</p>
+          </div>
+        </div>
+        <div class="wh-feature">
+          <div class="wh-feature__text" data-reveal>
+            <p class="wh-label">03 · SAVED</p>
+            <h3 class="wh-h3">Everything you kept,<br>in one place.</h3>
+            <p class="wh-body">Pieces you save from the stack or a whim land here, sorted into in progress, not started and finished. You can also save a link from outside Whim to come back to later.</p>
+          </div>
+          <video class="wh-phone" data-reveal data-inview-play muted loop playsinline preload="none" poster="assets/images/whim/poster-saved.jpg" aria-label="Saved: scrolling through saved pieces, then pasting a link into Save a link">
+            <source src="assets/videos/whim/saved.mp4" type="video/mp4">
+          </video>
+        </div>
+      </div>
+    </section>
+
+    <!-- Process 01 · desktop to phone (369:25) -->
+    <section class="wh-band wh-band--cream">
+      <header class="wh-head">
+        <p class="wh-kicker" data-reveal>PROCESS · 01</p>
+        <h2 class="wh-h2" data-reveal>Started on desktop. Moved to the phone.</h2>
+        <p class="wh-lede" data-reveal>My first vision for Whim was a desktop app. But the more I thought about the problem I was solving, the more it made sense to start at its source: the phone, where the doomscrolling actually happens.</p>
+      </header>
+      <div class="wh-pan"><img class="wh-img wh-img--desktop" data-reveal src="assets/images/whim/desktop-to-phone.jpg" width="2434" height="925" alt="The first desktop design on a laptop, an arrow, then two of the first phone designs" loading="lazy"></div>
+    </section>
+
+    <!-- Process 02 · brand (369:432) -->
+    <section class="wh-band wh-band--sand">
+      <header class="wh-head">
+        <p class="wh-kicker" data-reveal>PROCESS · 02</p>
+        <h2 class="wh-h2" data-reveal>Feeling lost without a brand, I made a word web.</h2>
+        <p class="wh-lede" data-reveal>Mapping what long-form content means to me led to time, time led to slow, and slow led to the tortoise.</p>
+      </header>
+      <div class="wh-brand">
+        <img class="wh-brand__web" data-reveal src="assets/images/whim/word-web.png" width="1200" height="1040" alt="Word web: long form content branches into brain food, time, writing, video and more; time leads to slow, and slow to the tortoise" loading="lazy">
+        <img class="wh-brand__logo" data-reveal src="assets/images/whim/logo.png" width="760" height="1040" alt="The Whim logo: a tortoise with a sprout on its shell, above the whim wordmark" loading="lazy">
+      </div>
+      <p class="wh-lede wh-lede--after" data-reveal>The turtle stands for the slowness that comes with long-form content. The sprout represents for the growth that comes from taking the time to invest in your brain.</p>
+    </section>
+
+    <!-- Process 03 · after the brand (369:521) -->
+    <section class="wh-band wh-band--cream">
+      <header class="wh-head">
+        <p class="wh-kicker" data-reveal>PROCESS · 03</p>
+        <h2 class="wh-h2" data-reveal>The brand, meet the screens.</h2>
+        <p class="wh-lede" data-reveal>These designs came after the logo, but I still felt the brand wasn’t being expressed as much as it could be.</p>
+      </header>
+      <div class="wh-pan"><img class="wh-img wh-img--wide" data-reveal src="assets/images/whim/after-brand.jpg" width="2684" height="1188" alt="Five screens after the logo: My stack, Saved, Paths, Whims and Settings" loading="lazy"></div>
+    </section>
+
+    <!-- Process 04 · moodboard (369:922) -->
+    <section class="wh-band wh-band--sand">
+      <header class="wh-head">
+        <p class="wh-kicker" data-reveal>PROCESS · 04</p>
+        <h2 class="wh-h2" data-reveal>So I went back to the moodboard.</h2>
+        <p class="wh-lede" data-reveal>Something stood out right away: the shapes of the individual plates on a tortoise shell.</p>
+      </header>
+      <img class="wh-img wh-img--board" data-reveal src="assets/images/whim/moodboard.jpg" width="2496" height="1454" alt="Moodboard of tortoises, tortoise shells, moss, ferns and earthy textures" loading="lazy">
+    </section>
+
+    <!-- Process 05 · natural nav (370:25). The "after" bar is live: it cycles on its own and the tabs can be clicked. -->
+    <section class="wh-band wh-band--cream">
+      <header class="wh-head">
+        <p class="wh-kicker" data-reveal>PROCESS · 05</p>
+        <h2 class="wh-h2" data-reveal>A nav that feels more natural.</h2>
+        <p class="wh-lede" data-reveal>The moodboard pushed me toward softer, more natural shapes. The flat tab bar became three joined pebbles, with a green blob that flows from tab to tab.</p>
+      </header>
+      <div class="wh-navs" data-reveal>
+        <!-- Before (370:31) -->
+        <div class="wh-navbefore" aria-label="The old tab bar: My stack, Saved, Paths, Whims" role="img">
+          <svg width="28" height="28" viewBox="0 0 27.58 27.58" fill="none" stroke="currentColor" stroke-width="1.96" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.84 1.12C14.56 .98 14.14 .98 13.86 .98 13.44 .98 13.02 .98 12.74 1.12L1.68 6.16C1.54 6.3 1.26 6.44 1.12 6.72 .98 6.86 .98 7.14 .98 7.42 .98 7.56 .98 7.84 1.12 8.12 1.26 8.26 1.54 8.4 1.68 8.54L12.74 13.58C13.02 13.72 13.44 13.86 13.86 13.86 14.14 13.86 14.56 13.72 14.84 13.58L25.9 8.54C26.04 8.4 26.32 8.26 26.46 8.12 26.6 7.84 26.6 7.56 26.6 7.42 26.6 7.14 26.6 6.86 26.46 6.72 26.32 6.44 26.04 6.3 25.9 6.16L14.84 1.12Z"/><path d="M26.6 21L14.84 26.32C14.56 26.6 14.14 26.6 13.86 26.6 13.44 26.6 13.02 26.6 12.74 26.32L.98 21"/><path d="M26.6 14.56L14.84 20.02C14.56 20.16 14.14 20.16 13.86 20.16 13.44 20.16 13.02 20.16 12.74 20.02L.98 14.56"/></svg>
+          <svg width="19" height="24" viewBox="0 0 19.18 24.22" fill="none" stroke="currentColor" stroke-width="1.96" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.2 23.24L9.66 18.34.98 23.24V3.5C.98 2.8 1.12 2.1 1.68 1.68 2.1 1.26 2.8.98 3.36.98H15.82C16.38.98 17.08 1.26 17.5 1.68 18.06 2.1 18.2 2.8 18.2 3.5V23.24Z"/></svg>
+          <svg width="25" height="28" viewBox="0 0 25.06 27.58" fill="none" stroke="currentColor" stroke-width="1.96" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.68 22.82C8.68 24.92 7 26.6 4.9 26.6 2.66 26.6.98 24.92.98 22.82.98 20.58 2.66 18.9 4.9 18.9 7 18.9 8.68 20.58 8.68 22.82Z"/><path d="M8.68 22.82H19.6C20.72 22.82 21.98 22.26 22.82 21.42 23.66 20.58 24.08 19.46 24.08 18.34 24.08 17.08 23.66 15.96 22.82 15.12 21.98 14.28 20.72 13.86 19.6 13.86H5.46C4.34 13.86 3.08 13.3 2.24 12.46 1.4 11.62.98 10.5.98 9.24.98 8.12 1.4 7 2.24 6.16 3.08 5.32 4.34 4.76 5.46 4.76H16.38"/><path d="M24.08 4.76C24.08 7 22.4 8.68 20.3 8.68 18.06 8.68 16.38 7 16.38 4.76 16.38 2.66 18.06.98 20.3.98 22.4.98 24.08 2.66 24.08 4.76Z"/></svg>
+          <svg width="28" height="28" viewBox="0 0 27.58 27.58" fill="none" stroke="currentColor" stroke-width="1.96" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 22.82C14.98 22.82 15.26 22.68 15.68 22.54 15.96 22.4 16.24 22.26 16.52 21.98L24.36 14.14C25.76 12.6 26.6 10.64 26.6 8.68 26.6 6.58 25.76 4.62 24.36 3.22 22.96 1.82 21 .98 18.9.98 16.94.98 14.98 1.82 13.44 3.22L5.6 11.06C5.04 11.62 4.76 12.18 4.76 12.88V21.56C4.76 21.84 4.9 22.12 5.18 22.4 5.46 22.68 5.74 22.82 6.16 22.82H14.7Z"/><path d="M18.9 8.68L.98 26.6"/><path d="M20.86 17.64H9.94"/></svg>
+        </div>
+        <svg class="wh-navs__arrow" width="92" height="21" viewBox="0 0 92.4 20.62" aria-hidden="true"><path fill="#72836A" d="M0 10.31v1.4h91v-2.8H0Zm91.99.99a1.4 1.4 0 0 0 0-1.98L83.08.41a1.4 1.4 0 0 0-1.98 1.98l7.92 7.92-7.92 7.92a1.4 1.4 0 0 0 1.98 1.98Z"/></svg>
+        <!-- After: the app's own tab bar (whim/src/components/Shell.tsx + nav.css), same shape, goo filter and two-dot
+             animation, drawn at 268×48 and scaled 1.4× to the Figma size. It cycles on its own and the tabs can be clicked. -->
+        <div class="wh-tabbar-box">
+          <nav class="wh-tabbar" data-tabbar aria-label="Whim's tab bar (try it)">
+            <svg class="wh-tabbar__shape" viewBox="0 0 268 48" width="268" height="48" aria-hidden="true"><path d="M66.72 0C75.21 0 82.67 4.41 86.93 11.05C88.01 12.73 91.46 12.73 92.53 11.05C96.8 4.41 104.26 0 112.74 0H155.47C163.95 0 171.41 4.4 175.68 11.05C176.74 12.7 180.01 12.7 181.07 11.05C185.34 4.4 192.79 0 201.28 0H244C257.25 0 268 10.75 268 24C268 37.25 257.25 48 244 48H201.28C192.79 48 185.34 43.6 181.07 36.95C180.01 35.3 176.74 35.3 175.68 36.95C171.41 43.6 163.95 48 155.47 48H112.74C104.26 48 96.8 43.59 92.53 36.95C91.46 35.27 88.01 35.27 86.93 36.95C82.67 43.59 75.21 48 66.72 48H24C10.75 48 0 37.25 0 24C0 10.75 10.75 0 24 0H66.72Z"/></svg>
+            <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="wh-goo"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="soft"/><feColorMatrix in="soft" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10"/></filter></svg>
+            <span class="wh-tabbar__goo" aria-hidden="true"><span class="wh-tabbar__dot"></span><span class="wh-tabbar__dot"></span></span>
+            <button class="wh-tab" type="button" style="--i:0" aria-label="My stack"><img class="wh-tab__icon" src="assets/images/whim/nav/stack-off.svg" alt=""><img class="wh-tab__icon wh-tab__icon--on" src="assets/images/whim/nav/stack-on.svg" alt=""></button>
+            <button class="wh-tab" type="button" style="--i:1" aria-label="Saved" aria-current="page"><img class="wh-tab__icon" src="assets/images/whim/nav/saved-off.svg" alt=""><img class="wh-tab__icon wh-tab__icon--on" src="assets/images/whim/nav/saved-on.svg" alt=""></button>
+            <button class="wh-tab" type="button" style="--i:2" aria-label="Whims"><img class="wh-tab__icon" src="assets/images/whim/nav/whims-off.svg" alt=""><img class="wh-tab__icon wh-tab__icon--on" src="assets/images/whim/nav/whims-on.svg" alt=""></button>
+          </nav>
+        </div>
+      </div>
+      <p class="wh-navs__hint" data-reveal>Tap the tabs</p>
+      <div class="wh-wrap wh-removed">
+        <img class="wh-removed__screen" data-reveal src="assets/images/whim/paths.png" width="520" height="1126" alt="The Paths screen: I want to know more about…, a search field and topic chips" loading="lazy">
+        <div class="wh-removed__text" data-reveal>
+          <p class="wh-label">REMOVED· PATHS</p>
+          <h3 class="wh-h3 wh-h3--36">One feature didn’t make it to the end.</h3>
+          <p class="wh-body">Paths was part of Whim for most of the process. In the end I removed it: it was redundant with whims, and it didn’t fully address the problem I set out to solve. That took the nav from four tabs to three.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Process 06 · shell (369:939) -->
+    <section class="wh-band wh-band--sand">
+      <header class="wh-head wh-head--narrow">
+        <p class="wh-kicker" data-reveal>PROCESS · 06</p>
+        <p class="wh-lede" data-reveal>Instead of plain circles and rounded rectangles, some buttons and cards borrow the cut corners of a shell plate.</p>
+      </header>
+      <div class="wh-shellfig" data-reveal>
+        <img src="assets/images/whim/shell.jpg" width="1887" height="680" alt="A tortoise shell photo, an arrow, then a hexagon bookmark button and a card with cut corners" loading="lazy">
+        <!-- Vector 50 (375:750): the corner pointer above the card -->
+        <svg class="wh-shellfig__mark" width="82" height="76" viewBox="0 0 82 76" fill="none" aria-hidden="true"><path d="M1.5 76V46.5L46.5 1.5H82" stroke="#000" stroke-width="3"/></svg>
+      </div>
+    </section>
+
+    <!-- Process 07 · palette and type (369:969) -->
+    <section class="wh-band wh-band--cream">
+      <header class="wh-head">
+        <p class="wh-kicker" data-reveal>PROCESS · 07</p>
+        <h2 class="wh-h2" data-reveal>A wider palette, <br>and two typefaces.</h2>
+      </header>
+      <div class="wh-wrap wh-palette">
+        <div class="wh-swatch" data-reveal><span style="--c:#1e2328"></span><b>Charcoal</b><code>#1E2328</code></div>
+        <div class="wh-swatch" data-reveal><span style="--c:#574233"></span><b>Bark</b><code>#574233</code></div>
+        <div class="wh-swatch" data-reveal><span style="--c:#55614f"></span><b>Moss</b><code>#55614F</code></div>
+        <div class="wh-swatch" data-reveal><span style="--c:#c2c2a3"></span><b>Sage</b><code>#C2C2A3</code></div>
+        <div class="wh-swatch wh-swatch--light" data-reveal><span style="--c:#e8e2dd"></span><b>Sand</b><code>#E8E2DD</code></div>
+        <div class="wh-swatch wh-swatch--light" data-reveal><span style="--c:#f8f4f0"></span><b>Cream</b><code>#F8F4F0</code></div>
+      </div>
+      <div class="wh-wrap wh-type">
+        <div class="wh-card wh-shell wh-type__card" data-reveal><p class="wh-type__aa wh-type__aa--slab">Aa</p><p class="wh-type__name">Hepta Slab</p><p class="wh-type__use">Headings</p></div>
+        <div class="wh-card wh-shell wh-type__card" data-reveal><p class="wh-type__aa">Aa</p><p class="wh-type__name">Onest</p><p class="wh-type__use">Body and interface</p></div>
+      </div>
+    </section>
+
+    <!-- Process 08 · stack card evolution (369:1014): the four versions deal in one after another -->
+    <section class="wh-band wh-band--sand">
+      <header class="wh-head">
+        <p class="wh-kicker" data-reveal>PROCESS · 08</p>
+        <h2 class="wh-h2" data-reveal>How the stack card changed.</h2>
+        <p class="wh-lede" data-reveal>From my first phone design, to the first branded screens, to the shell shapes, to the app today.</p>
+      </header>
+      <div class="wh-wrap wh-evo" data-deal>
+        <img class="wh-evo__card" src="assets/images/whim/stack-v1.png" width="500" height="1083" alt="First phone design: a full-bleed Tested video card" loading="lazy">
+        <span class="wh-evo__arrow" aria-hidden="true">→</span>
+        <img class="wh-evo__card" src="assets/images/whim/stack-v2.png" width="500" height="1083" alt="First branded stack: a Simone Giertz card on cream" loading="lazy">
+        <span class="wh-evo__arrow" aria-hidden="true">→</span>
+        <img class="wh-evo__card" src="assets/images/whim/stack-v3.png" width="500" height="1083" alt="Shell shapes: a dark card with hexagon pass and save buttons on a green gradient" loading="lazy">
+        <span class="wh-evo__arrow" aria-hidden="true">→</span>
+        <img class="wh-evo__card" src="assets/images/whim/stack-v4.png" width="500" height="1083" alt="The app today: Today’s Stack with the card and pebble nav" loading="lazy">
+      </div>
+    </section>
+
+    <!-- Design system (369:1427) -->
+    <section class="wh-band wh-band--cream">
+      <header class="wh-head"><p class="wh-kicker" data-reveal>DESIGN SYSTEM</p></header>
+      <div class="wh-pan"><img class="wh-img wh-img--ds" data-reveal src="assets/images/whim/design-system.png" width="1920" height="890" alt="Whim design system: colors, type styles, buttons, cards, tiles, icons and the tab bar" loading="lazy"></div>
+    </section>
+
+    <!-- Process 10 · crit (369:1433) -->
+    <section class="wh-band wh-band--sand">
+      <header class="wh-head">
+        <p class="wh-kicker" data-reveal>PROCESS · 10</p>
+        <h2 class="wh-h2" data-reveal>Crit shaped the app.</h2>
+        <p class="wh-lede" data-reveal>Critique influenced both the UX and the UI. A few of the notes, and what they became:</p>
+      </header>
+      <div class="wh-wrap wh-crits">
+        <figure class="wh-crit" data-reveal><div class="wh-crit__img wh-shell"><img src="assets/images/whim/crit-1.png" width="340" height="400" alt="The stack with the next card peeking out and dots up the side" loading="lazy"></div><figcaption><q>Make it clear that it is a scrollable stack of content.</q><span>The next card peeks out, and dots up the side show where you are.</span></figcaption></figure>
+        <figure class="wh-crit" data-reveal><div class="wh-crit__img wh-shell"><img src="assets/images/whim/crit-2.png" width="340" height="400" alt="Sources in Settings, each with a switch" loading="lazy"></div><figcaption><q>What sources is it pulling from?</q><span>Sources in Settings: a switch for every place Whim pulls from.</span></figcaption></figure>
+        <figure class="wh-crit" data-reveal><div class="wh-crit__img wh-shell"><img src="assets/images/whim/crit-3.png" width="340" height="400" alt="The I have… time filter" loading="lazy"></div><figcaption><q>You should be able to set how much time you have.</q><span>Saved has an “I have…” filter, and “I usually have” in Settings sets it for your stack.</span></figcaption></figure>
+      </div>
+    </section>
+
+    <!-- Closing (369:1451) -->
+    <section class="wh-band wh-band--moss wh-close">
+      <h2 class="wh-close__title" data-reveal>You’ve scrolled enough today.</h2>
+      <div class="wh-close__cta" data-reveal>
+        <a class="wh-btn" href="https://sicilyrose4.github.io/whim/" target="_blank" rel="noopener">Try the app <span aria-hidden="true">↗</span></a>
+        <p>sicilyrose4.github.io/whim</p>
+      </div>
+      <img class="wh-close__qr" data-reveal src="assets/images/whim/qr.png" width="597" height="597" alt="QR code that opens the Whim app" loading="lazy">
+    </section>
+
+    <section class="more wh-more container" aria-label="More projects">
+        <h2 data-reveal class="more__title">See more projects</h2>
+        <div data-reveal class="more__carousel" data-carousel>
+          <button class="more__arrow more__arrow--prev" type="button" aria-label="Previous project"><svg width="29" height="28" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="0.75" y="0.75" width="34.5" height="34.5" rx="17.25" stroke="currentColor" stroke-width="1.5"/><path transform="translate(-0.5 0)" d="M19.25 11C19.25 10.5858 18.9142 10.25 18.5 10.25C18.0858 10.25 17.75 10.5858 17.75 11L18.5 11L19.25 11ZM17.9697 27.5303C18.2626 27.8232 18.7374 27.8232 19.0303 27.5303L23.8033 22.7574C24.0962 22.4645 24.0962 21.9896 23.8033 21.6967C23.5104 21.4038 23.0355 21.4038 22.7426 21.6967L18.5 25.9393L14.2574 21.6967C13.9645 21.4038 13.4896 21.4038 13.1967 21.6967C12.9038 21.9896 12.9038 22.4645 13.1967 22.7574L17.9697 27.5303ZM18.5 11L17.75 11L17.75 27L18.5 27L19.25 27L19.25 11L18.5 11Z" fill="currentColor"/></svg></button>
+          <div class="more__viewport">
+            <div class="more__track">
+          <a class="work-tile" style="--tint: 10, 47, 125" href="workshop-locked.html"><img loading="lazy" src="assets/images/work-page/workshop.png" width="1002" height="552" alt="Internal Communications Planner"><span class="work-tile__title" aria-hidden="true">Internal Communications Planner</span></a>
+              <a class="work-tile" style="--tint: 10, 47, 125" href="social-block-locked.html"><img loading="lazy" src="assets/images/work-page/social-block.png" width="1002" height="552" alt="Social Block"><span class="work-tile__title" aria-hidden="true">Social Block</span></a>
+              <a class="work-tile" style="--tint: 20, 35, 61" href="luna.html"><img loading="lazy" src="assets/images/work-page/luna.png" width="1002" height="552" alt="Headphones Launch Ecosystem"><span class="work-tile__title" aria-hidden="true">Headphones Launch Ecosystem</span></a>
+              <a class="work-tile" style="--tint: 31, 31, 31" href="drop.html"><img loading="lazy" src="assets/images/work-page/drop.png" width="1002" height="552" alt="Drone Delivery Dashboard"><span class="work-tile__title" aria-hidden="true">Drone Delivery Dashboard</span></a>
+              <a class="work-tile" style="--tint: 30, 31, 58" href="bone-dry.html"><img loading="lazy" src="assets/images/work-page/bone-dry.png" width="1002" height="552" alt="Bone Dry Game Design"><span class="work-tile__title" aria-hidden="true">Bone Dry Game Design</span></a>
+              <a class="work-tile" style="--tint: 40, 40, 40" href="bull-stock.html"><img loading="lazy" src="assets/images/work-page/bull-stock.png" width="1002" height="552" alt="Bull Stock Investing App"><span class="work-tile__title" aria-hidden="true">Bull Stock Investing App</span></a>
+            </div>
+          </div>
+          <button class="more__arrow more__arrow--next" type="button" aria-label="Next project"><svg width="29" height="28" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="0.75" y="0.75" width="34.5" height="34.5" rx="17.25" stroke="currentColor" stroke-width="1.5"/><path transform="translate(-0.5 0)" d="M19.25 11C19.25 10.5858 18.9142 10.25 18.5 10.25C18.0858 10.25 17.75 10.5858 17.75 11L18.5 11L19.25 11ZM17.9697 27.5303C18.2626 27.8232 18.7374 27.8232 19.0303 27.5303L23.8033 22.7574C24.0962 22.4645 24.0962 21.9896 23.8033 21.6967C23.5104 21.4038 23.0355 21.4038 22.7426 21.6967L18.5 25.9393L14.2574 21.6967C13.9645 21.4038 13.4896 21.4038 13.1967 21.6967C12.9038 21.9896 12.9038 22.4645 13.1967 22.7574L17.9697 27.5303ZM18.5 11L17.75 11L17.75 27L18.5 27L19.25 27L19.25 11L18.5 11Z" fill="currentColor"/></svg></button>
+        </div>
+        <div class="more__back"><a class="back-link" data-reveal href="index.html#work"><svg class="back-link__icon" width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="0.75" y="0.75" width="34.5" height="34.5" rx="17.25" stroke="currentColor" stroke-width="1.5"/><path transform="translate(-0.5 0)" d="M19.25 11C19.25 10.5858 18.9142 10.25 18.5 10.25C18.0858 10.25 17.75 10.5858 17.75 11L18.5 11L19.25 11ZM17.9697 27.5303C18.2626 27.8232 18.7374 27.8232 19.0303 27.5303L23.8033 22.7574C24.0962 22.4645 24.0962 21.9896 23.8033 21.6967C23.5104 21.4038 23.0355 21.4038 22.7426 21.6967L18.5 25.9393L14.2574 21.6967C13.9645 21.4038 13.4896 21.4038 13.1967 21.6967C12.9038 21.9896 12.9038 22.4645 13.1967 22.7574L17.9697 27.5303ZM18.5 11L17.75 11L17.75 27L18.5 27L19.25 27L19.25 11L18.5 11Z" fill="currentColor"/></svg> BACK TO HOME</a></div>
+  </main>
+
+  <footer class="site-footer" data-reveal>
+    <div class="site-footer__inner container">
+      <div class="site-footer__left">
+        <a class="site-footer__logo" href="index.html" aria-label="Sicily Manganaro — home">
+          <img src="assets/images/logo-sm.svg" width="35" height="26.8086" alt="">
+        </a>
+        <nav class="site-footer__nav" aria-label="Footer">
+          <a href="about.html">About</a>
+          <a href="mailto:sicilymanganaro@gmail.com">Contact</a>
+        </nav>
+      </div>
+      <a class="site-footer__social" href="https://www.linkedin.com/in/sicilymanganaro431" target="_blank" rel="noopener" aria-label="Sicily Manganaro on LinkedIn">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M24 3C24 1.34423 22.6558 0 21 0H3C1.34423 0 0 1.34423 0 3V21C0 22.6558 1.34423 24 3 24H21C22.6558 24 24 22.6558 24 21V3Z" fill="currentColor"/><path d="M6.88157 8.37402H2.86157V20.466H6.88157V8.37402Z" fill="var(--li-mark, #fbfbfb)"/><path d="M4.899 2.54395C3.52364 2.54395 2.625 3.44816 2.625 4.6333C2.625 5.79355 3.49631 6.72271 4.8458 6.72271H4.87177C6.27347 6.72271 7.14595 5.79355 7.14595 4.6333C7.11994 3.44816 6.27356 2.54395 4.899 2.54395Z" fill="var(--li-mark, #fbfbfb)"/><path d="M16.7475 8.08984C14.6151 8.08984 13.66 9.26252 13.1252 10.0862V8.37419H9.1062C9.1595 9.50842 9.1062 20.4661 9.1062 20.4661H13.1251V13.7131C13.1251 13.3517 13.1511 12.9903 13.2576 12.732C13.5477 12.0101 14.2094 11.2623 15.3198 11.2623C16.7735 11.2623 17.3559 12.3716 17.3559 13.9964V20.4661H21.375V13.5319C21.375 9.81766 19.3919 8.08984 16.7475 8.08984Z" fill="var(--li-mark, #fbfbfb)"/></svg>
+      </a>
+    </div>
+  </footer>
+</body>
+</html>

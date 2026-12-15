@@ -626,3 +626,57 @@ if (document.body.classList.contains('page-home')) {
   addEventListener('scroll', update, { passive: true });
   update();
 }
+
+// Whim case study (whim.html) ---------------------------------------------------------------
+// Feature recordings play only while on screen; the stack-card row deals in; the pebble tab bar
+// (Process 05) moves its green blob like the app: it stretches across to the new tab, then settles.
+(() => {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const vids = document.querySelectorAll('video[data-inview-play]');
+  if (vids.length) {
+    const vo = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) { e.target.preload = 'auto'; e.target.play().catch(() => {}); } else e.target.pause();
+    }), { threshold: 0.35 });
+    vids.forEach((v) => vo.observe(v));
+  }
+  document.querySelectorAll('[data-deal]').forEach((row) => {
+    [...row.children].forEach((c, i) => c.style.setProperty('--i', i));
+    const o = new IntersectionObserver((es) => { if (es[0].isIntersecting) { row.classList.add('is-dealt'); o.disconnect(); } }, { threshold: 0.35 });
+    o.observe(row);
+  });
+  // The app's tab bar (Shell.tsx): two soft dots under a goo filter. Changing tabs, the front dot sets off first and
+  // the back one follows 120ms later, so a waist stretches between them; each dot shrinks as it passes a neck.
+  const bar = document.querySelector('[data-tabbar]');
+  if (!bar) return;
+  const tabs = [...bar.querySelectorAll('.wh-tab')];
+  const dots = [...bar.querySelectorAll('.wh-tabbar__dot')];
+  const STEP = 90, DOT_X = 7.5;
+  const x = (i) => i * STEP + DOT_X;
+  let cur = tabs.findIndex((t) => t.hasAttribute('aria-current'));
+  let anims = [];
+  const go = (to) => {
+    if (to === cur) return;
+    const from = cur; cur = to;
+    tabs.forEach((t, k) => (k === to ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current')));
+    anims.forEach((a) => a.cancel());
+    dots.forEach((d) => (d.style.transform = `translateX(${x(to)}px)`));
+    if (reduce) return;
+    const d = Math.abs(to - from);
+    const at = (f) => x(from) + (x(to) - x(from)) * f;
+    const frames = [{ offset: 0, transform: `translateX(${x(from)}px) scale(1)` }];
+    for (let m = 0; m < d; m++) {
+      const f = (m + 0.5) / d;
+      frames.push({ offset: f, transform: `translateX(${at(f)}px) scale(0.42, 0.5)` });
+      if (m < d - 1) frames.push({ offset: (m + 1) / d, transform: `translateX(${at((m + 1) / d)}px) scale(0.8)` });
+    }
+    frames.push({ offset: 1, transform: `translateX(${x(to)}px) scale(1)` });
+    const timing = { duration: 380 + 120 * (d - 1), easing: 'cubic-bezier(0.55, 0, 0.3, 1)', fill: 'backwards' };
+    anims = [dots[0].animate(frames, timing), dots[1].animate(frames, { ...timing, delay: 120 })];
+  };
+  let auto = 0, userTook = false, step = 0;
+  const order = [2, 0, 1, 2, 1, 0];
+  const startAuto = () => { if (!userTook && !auto && !reduce) auto = setInterval(() => go(order[step++ % order.length]), 1600); };
+  const stopAuto = () => { clearInterval(auto); auto = 0; };
+  tabs.forEach((t, i) => t.addEventListener('click', () => { userTook = true; stopAuto(); go(i); }));
+  new IntersectionObserver((es) => (es[0].isIntersecting ? startAuto() : stopAuto()), { threshold: 0.6 }).observe(bar);
+})();
