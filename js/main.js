@@ -705,3 +705,10 @@ if (document.body.classList.contains('page-home')) {
     });
   });
 })();
+
+// Whim word web: play the loop only while it is on screen.
+(() => {
+  const ww = document.querySelector('[data-ww]');
+  if (!ww || !('IntersectionObserver' in window)) { ww && ww.classList.add('is-playing'); return; }
+  new IntersectionObserver(([e]) => ww.classList.toggle('is-playing', e.isIntersecting), { threshold: 0.35 }).observe(ww);
+})();

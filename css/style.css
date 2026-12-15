@@ -2431,3 +2431,43 @@ a { color: inherit; text-decoration: none; }
 /* the features list: one column as wide as the widest row, centred; the label sits at its left edge */
 .wh-features { display: grid; justify-content: center; row-gap: 48px; }
 .wh-features > .wh-head--left { width: auto; margin-bottom: -8px; }
+
+/* Process 02: the word web plays as a loop (Figma 388:2733). The web sits still, a red circle is drawn
+   around "tortoise", the web zooms in on it, slides left, and the app's turtle walks in (the same
+   walk-in and waddle as the app's welcome screen). 12s, paused while off screen. */
+.wh-ww { --t: 12s; position: relative; overflow: hidden; width: min(902px, var(--wh-col), 52vh * 902 / 490); aspect-ratio: 902 / 490; margin: 0 auto; }
+.wh-ww__web { position: absolute; inset: 0; transform-origin: 0 0; }
+.wh-ww__web img { display: block; width: 100%; height: 100%; }
+.wh-ww__ring { position: absolute; left: 66.497%; top: 49.0%; width: 7.906%; height: 7.608%; overflow: visible; }
+.wh-ww__ring path { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.wh-ww__turtle { position: absolute; left: 25.83%; top: 30%; width: 45.41%; height: auto; opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .wh-ww__web { animation: wh-ww-web var(--t) infinite both paused; }
+  .wh-ww__ring path { animation: wh-ww-ring var(--t) infinite both paused; }
+  .wh-ww__turtle { opacity: 1; animation: wh-ww-walk var(--t) infinite both paused, wh-ww-waddle var(--t) infinite both paused; }
+  .wh-ww.is-playing :is(.wh-ww__web, .wh-ww__ring path, .wh-ww__turtle) { animation-play-state: running; }
+}
+@keyframes wh-ww-ring {
+  0%, 10% { stroke-dashoffset: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
+  20%, 93% { stroke-dashoffset: 0; }
+  94%, 100% { stroke-dashoffset: 1; }
+}
+@keyframes wh-ww-web {
+  0%, 23.3% { transform: none; opacity: 1; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+  36.7%, 40.8% { transform: translate(-121.6%, -80.55%) scale(2.468); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+  50.8% { transform: translate(-166.5%, -80.55%) scale(2.468); animation-timing-function: cubic-bezier(0.55, 0, 0.8, 0.4); }
+  64.2% { transform: translate(-215%, -80.55%) scale(2.468); opacity: 1; }
+  64.3%, 93.4% { transform: none; opacity: 0; animation-timing-function: ease-out; }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes wh-ww-walk {
+  0%, 50.8% { translate: 175% 0; opacity: 1; animation-timing-function: cubic-bezier(0.33, 0, 0.2, 1); }
+  64.2%, 88.3% { translate: 0 0; opacity: 1; animation-timing-function: ease-in; }
+  93.3% { translate: 0 0; opacity: 0; }
+  93.4%, 100% { translate: 175% 0; opacity: 0; }
+}
+@keyframes wh-ww-waddle {
+  0%, 50.8%, 57.5%, 64.2%, 100% { rotate: 0deg; animation-timing-function: ease-in-out; }
+  52.5%, 59.2% { rotate: -3deg; animation-timing-function: ease-in-out; }
+  55.8%, 62.5% { rotate: 3deg; animation-timing-function: ease-in-out; }
+}
