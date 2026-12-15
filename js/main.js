@@ -733,3 +733,11 @@ if (document.body.classList.contains('page-home')) {
   cards.forEach((c, k) => c.addEventListener('pointerenter', () => { if (hovering) i = k; }));
   new IntersectionObserver(([e]) => { inView = e.isIntersecting; inView ? start() : (stop(), clear()); }, { threshold: 0.5 }).observe(grid);
 })();
+
+// Whim shell loop: play only while on screen.
+(() => {
+  const sh = document.querySelector('[data-sh]');
+  if (!sh) return;
+  if (!('IntersectionObserver' in window)) { sh.classList.add('is-playing'); return; }
+  new IntersectionObserver(([e]) => sh.classList.toggle('is-playing', e.isIntersecting), { threshold: 0.35 }).observe(sh);
+})();

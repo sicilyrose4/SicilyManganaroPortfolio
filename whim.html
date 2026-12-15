@@ -217,10 +217,14 @@
         <p class="wh-kicker" data-reveal>PROCESS · 06</p>
         <p class="wh-lede" data-reveal>Instead of plain circles and rounded rectangles, some buttons and cards borrow the cut corners of a shell plate.</p>
       </header>
-      <div class="wh-shellfig" data-reveal>
-        <img src="assets/images/whim/shell.jpg" width="1887" height="680" alt="A tortoise shell photo, an arrow, then a hexagon bookmark button and a card with cut corners" loading="lazy">
-        <!-- Vector 50 (375:750): the corner pointer above the card -->
-        <svg class="wh-shellfig__mark" width="82" height="76" viewBox="0 0 82 76" fill="none" aria-hidden="true"><path d="M1.5 76V46.5L46.5 1.5H82" stroke="#000" stroke-width="3"/></svg>
+      <div class="wh-sh" data-sh role="img" aria-label="A tortoise shell photo. The outline of one plate is drawn over it, copied to the right, and turns into Whim's hexagon save button; then a card with the same cut corners slides in, and a line traces its corner.">
+        <img class="wh-sh__photo" src="assets/images/whim/shell-photo.jpg" width="693" height="680" alt="" loading="lazy">
+        <svg class="wh-sh__outline wh-sh__outline--on" viewBox="0 0 133 190" fill="none" aria-hidden="true"><path pathLength="1" d="M65 3.72461L3.5 30.7246V158.725L65 185.725L129.5 163.225V23.2246L65 3.72461Z" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg class="wh-sh__outline wh-sh__outline--copy" viewBox="0 0 133 190" fill="none" aria-hidden="true"><path pathLength="1" d="M65 3.72461L3.5 30.7246V158.725L65 185.725L129.5 163.225V23.2246L65 3.72461Z" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <img class="wh-sh__hex" src="assets/images/whim/shell-hex.svg" width="110" height="110" alt="" loading="lazy">
+        <svg class="wh-sh__arrow" viewBox="0 0 92.4 20.62" aria-hidden="true"><path fill="#72836A" d="M0 10.31v1.4h91v-2.8H0Zm91.99.99a1.4 1.4 0 0 0 0-1.98L83.08.41a1.4 1.4 0 0 0-1.98 1.98l7.92 7.92-7.92 7.92a1.4 1.4 0 0 0 1.98 1.98Z"/></svg>
+        <img class="wh-sh__tile" src="assets/images/whim/shell-tile.svg" width="256" height="328" alt="" loading="lazy">
+        <svg class="wh-sh__corner" viewBox="0 0 82 76" fill="none" aria-hidden="true"><path pathLength="1" d="M1.5 76V46.5L46.5 1.5H82" stroke="#000" stroke-width="3"/></svg>
       </div>
     </section>
 
@@ -293,16 +297,11 @@
 
     <!-- Closing (369:1451) -->
     <section class="wh-band wh-band--moss wh-close">
-      <div class="wh-close__inner">
-        <h2 class="wh-close__title" data-reveal>You’ve scrolled enough today.</h2>
-        <div class="wh-close__row" data-reveal>
-          <div class="wh-close__scan">
-            <img class="wh-close__qr" src="assets/images/whim/qr.png" width="597" height="597" alt="QR code that opens the Whim app" loading="lazy">
-            <p>sicilyrose4.github.io/whim</p>
-          </div>
-          <a class="wh-btn" href="https://sicilyrose4.github.io/whim/" target="_blank" rel="noopener">Try the app <img class="wh-btn__arrow" src="assets/images/whim/arrow-light.svg" width="15" height="15" alt=""></a>
-        </div>
+      <h2 class="wh-close__title" data-reveal>You’ve scrolled enough today.</h2>
+      <div class="wh-close__cta" data-reveal>
+        <a class="wh-btn" href="https://sicilyrose4.github.io/whim/" target="_blank" rel="noopener">Try the app <img class="wh-btn__arrow" src="assets/images/whim/arrow-light.svg" width="15" height="15" alt=""></a>
       </div>
+      <img class="wh-close__qr" data-reveal src="assets/images/whim/qr.png" width="597" height="597" alt="QR code that opens the Whim app" loading="lazy">
     </section>
 
     <section class="more wh-more container" aria-label="More projects">
