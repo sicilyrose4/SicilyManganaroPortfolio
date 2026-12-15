@@ -2565,10 +2565,13 @@ a { color: inherit; text-decoration: none; }
    hold · 90–95% the added pieces fade · 95–100% shell alone again */
 @keyframes wh-sh-draw {
   0%, 6.7% { stroke-dashoffset: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
-  18.3%, 100% { stroke-dashoffset: 0; }
+  18.3%, 95% { stroke-dashoffset: 0; }
+  96%, 100% { stroke-dashoffset: 1; }
 }
+/* hidden until its line starts drawing, so the loop's restart never shows it whole */
 @keyframes wh-sh-on {
-  0%, 6.7% { opacity: 1; }
+  0%, 6% { opacity: 0; }
+  6.7% { opacity: 1; }
   35% { opacity: 1; animation-timing-function: ease; }
   43.3%, 100% { opacity: 0; }
 }
