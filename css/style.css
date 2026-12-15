@@ -2509,3 +2509,15 @@ a { color: inherit; text-decoration: none; }
 
 /* crit quotes in Onest */
 .wh-crit q { font-family: var(--wh-sans); font-weight: 600; letter-spacing: -0.3px; }
+
+/* crit notes: previous / next arrows either side of the dots (the page's shape arrow, flipped for previous) */
+.wh-crits__nav { display: flex; align-items: center; gap: 12px; }
+.wh-crits__arrow { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; appearance: none; cursor: pointer; border-radius: 50%; color: var(--wh-moss);
+  transition: background-color 0.3s ease, translate 0.3s cubic-bezier(0.2, 0.7, 0.3, 1); }
+.wh-crits__arrow svg { width: 30px; height: auto; }
+.wh-crits__arrow--prev svg { scale: -1 1; }
+@media (hover: hover) {
+  .wh-crits__arrow:hover { background: color-mix(in srgb, var(--wh-moss) 14%, transparent); translate: 3px 0; }
+  .wh-crits__arrow--prev:hover { translate: -3px 0; }
+}
+.wh-crits__arrow:focus-visible { outline: 2px solid var(--wh-moss); outline-offset: 2px; }

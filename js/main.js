@@ -697,6 +697,10 @@ if (document.body.classList.contains('page-home')) {
     });
     if (focus) tabs[i].focus();
   };
+  box.querySelectorAll('[data-crit-step]').forEach((b) => b.addEventListener('click', () => {
+    const cur = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
+    show((cur + +b.dataset.critStep + tabs.length) % tabs.length);
+  }));
   tabs.forEach((t, i) => {
     t.addEventListener('click', () => show(i));
     t.addEventListener('keydown', (e) => {
