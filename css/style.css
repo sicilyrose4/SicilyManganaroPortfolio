@@ -2847,6 +2847,15 @@ a { color: inherit; text-decoration: none; }
 }
 .canvas__piece img, .canvas__piece video { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .canvas__inner { width: 100%; height: 100%; transition: transform 0.3s ease; }
+/* Opening: each piece falls a short way into place (js/main.js staggers the delays) */
+/* while it falls, the piece's gray loading box steps aside so the image itself drops in, clipped to its own corners */
+.canvas__piece.is-dropping { background: none; overflow: visible; }
+.canvas__piece.is-dropping .canvas__inner { border-radius: 6px; overflow: hidden; background: #e0e0e0; animation: canvas-drop 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes canvas-drop {
+  from { opacity: 0; transform: translateY(-36px) rotate(-1.5deg); }
+  60% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
 .canvas:not(.is-dragging) .canvas__piece:hover .canvas__inner { transform: scale(1.03); }
 .canvas__piece:hover { cursor: pointer; }
 .canvas.is-dragging .canvas__piece { cursor: grabbing; }

@@ -1426,8 +1426,21 @@ if (document.body.classList.contains('page-home')) {
       }
       cols.push(col);
     }
+    const opening = first;
     if (first) { offX = (board.clientWidth - PW) / 2 + (CW + GAP); offY = -maxH * 0.6; first = false; }
     render();
+    // Opening: the pieces drop softly into place, top-left first, with a little randomness
+    if (opening && !reduce) {
+      const bw = board.clientWidth, bh = board.clientHeight;
+      board.querySelectorAll('.canvas__piece').forEach(el => {
+        const r = el.getBoundingClientRect(), b = board.getBoundingClientRect();
+        const x = Math.max(0, Math.min(1, (r.left - b.left) / bw)), y = Math.max(0, Math.min(1, (r.top - b.top) / bh));
+        const inner = el.firstElementChild;
+        inner.style.animationDelay = (x * 0.25 + y * 0.45 + Math.random() * 0.15).toFixed(3) + 's';
+        el.classList.add('is-dropping');
+        inner.addEventListener('animationend', e => { if (e.target !== inner) return; el.classList.remove('is-dropping'); inner.style.animationDelay = ''; });
+      });
+    }
   }
 
   function render() {
