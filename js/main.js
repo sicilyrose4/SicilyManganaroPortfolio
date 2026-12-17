@@ -1367,6 +1367,17 @@ if (document.body.classList.contains('page-home')) {
   const clash = (a, b) => a === b || a.groups.some(g => b.groups.includes(g));
   const mod = (a, n) => ((a % n) + n) % n;
 
+  // If an image fails to load (a dropped request), try it again a couple of times instead of showing a broken icon
+  board.addEventListener('error', e => {
+    const img = e.target;
+    if (img.tagName !== 'IMG') return;
+    const n = +(img.dataset.retry || 0);
+    if (n >= 3) return;
+    img.dataset.retry = n + 1;
+    const src = img.getAttribute('src').split('?')[0];
+    setTimeout(() => { img.src = src + '?r=' + (n + 1); }, 400 * (n + 1));
+  }, true);
+
   let cols = [], PW = 0, CW = 0, GAP = 0, maxH = 0;
   let offX = 0, offY = 0, vx = 0, vy = 0, first = true;
   // Zoom: pieces are laid out in "board" units and drawn at z× (pinch on a trackpad or touch screen, or

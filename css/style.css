@@ -2000,14 +2000,12 @@ a { color: inherit; text-decoration: none; }
 
 /* ---------- About (Figma 631:8730). Comments give the Figma y. ---------- */
 .about { padding: 149px 0 0; font-family: var(--font-sans); font-variation-settings: "opsz" 14; } /* portrait top 245; button end 1310 → frame end 1453 */
-.about__intro { display: flex; align-items: flex-start; gap: 72px; }
+.about__intro { display: flex; align-items: flex-end; gap: 72px; } /* the sketch's feet line up with the bio's last line */
 .about__portrait {
   flex: none;
   width: 356px;
   margin-left: 4px; /* x 213 */
-  overflow: hidden;
-  border: 1px solid #202e44;
-  border-radius: 19px;
+  margin-top: calc(-356px * 248 / 712); /* the PNG's empty band above her head (it used to sit inside a card) */
 }
 .about__portrait img { width: 100%; }
 .about__text { flex: 1; min-width: 0; }
@@ -2024,8 +2022,8 @@ a { color: inherit; text-decoration: none; }
 .about__resume { margin-top: 32px; } /* 1274 */
 @media (max-width: 767px) {
   .about { padding: 40px 0 0; }
-  .about__intro { flex-direction: column; gap: 40px; }
-  .about__portrait { width: min(206px, 72%); margin: 0; } /* left-aligned, like the home drawing */
+  .about__intro { flex-direction: column; align-items: flex-start; gap: 40px; }
+  .about__portrait { width: min(206px, 72%); margin: calc(min(206px, 72%) * -248 / 712) 0 0; } /* left-aligned, like the home drawing; its empty top band trimmed */
   .about__title { font-size: 40px; line-height: 46px; }
   .about__title + .about__bio { margin-top: 24px; }
   .about__rule { margin: 64px 0 0; }
@@ -2847,6 +2845,7 @@ a { color: inherit; text-decoration: none; }
 }
 .canvas__piece img, .canvas__piece video { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .canvas__inner { width: 100%; height: 100%; transition: transform 0.3s ease; }
+.canvas__inner img { color: transparent; } /* never show an image's alt text on the board while it loads or retries */
 /* Opening: each piece falls a short way into place (js/main.js staggers the delays) */
 /* while it falls, the piece's gray loading box steps aside so the image itself drops in, clipped to its own corners */
 .canvas__piece.is-dropping { background: none; overflow: visible; }
@@ -2961,3 +2960,31 @@ a { color: inherit; text-decoration: none; }
   .canvas { height: calc(100svh - 80px); }
   .play--canvas .play__caption { right: 16px; bottom: 16px; max-width: calc(100% - 32px); }
 }
+
+/* ---------- About: floating doodles ---------- */
+/* The home hero's doodles, scattered in the empty spaces around the About content and drifting slowly.
+   --x/--y are px from the content column's top-left (1022 wide); edge ones sit in the side margins and
+   hide when the window is too narrow for them. */
+.about { position: relative; z-index: 1; isolation: isolate; } /* above the road footer, which overlaps the Resume button */
+.about-doodles {
+  position: absolute; z-index: -1; top: 0; bottom: -200px; /* reaches past the content into the footer's space, so low doodles aren't cut off */
+  left: calc(50% - 50vw); width: 100vw;
+  overflow: hidden; pointer-events: none;
+}
+.about-doodle {
+  position: absolute;
+  left: calc(50% + (var(--x) - 511) * 1px); top: calc(var(--y) * 1px);
+  width: calc(var(--w) * 1px);
+  animation: about-float var(--t) ease-in-out infinite;
+}
+.about-doodle img { width: 100%; height: auto; }
+.about-doodles { animation: about-doodles-in 1.2s ease 0.3s backwards; }
+@keyframes about-doodles-in { from { opacity: 0; } }
+@keyframes about-float {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  33% { transform: translate(var(--dx), calc(var(--dy) * -1)) rotate(var(--r)); }
+  66% { transform: translate(calc(var(--dx) * -0.6), var(--dy)) rotate(calc(var(--r) * -0.8)); }
+}
+@media (max-width: 1279px) { .about-doodle--edge { display: none; } }
+@media (max-width: 1079px) { .about-doodles { display: none; } }
+@media (prefers-reduced-motion: reduce) { .about-doodle, .about-doodles { animation: none; } }

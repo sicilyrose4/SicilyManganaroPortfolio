@@ -65,7 +65,7 @@ Rebuild of sicilymanganaro.com. Designs live in Figma; code implements them.
 - On the home page (`body.page-home`) the header, or the phone bar on phones, is sticky: scrolling down tucks it above the window and scrolling up brings it back (`js/main.js`, `.page-home` rules in `style.css`).
 
 ## About page
-- `about.html` follows Figma 631:8730. Styles are the `.about*` block at the end of `style.css` (comments give Figma y). The portrait is `assets/images/about/portrait.png` (2x, transparent) inside a bordered card.
+- `about.html` follows Figma 631:8730. Styles are the `.about*` block at the end of `style.css` (comments give Figma y). The portrait is `assets/images/about/portrait.png` (2x, transparent), with no card or outline. The home hero's doodles float in the empty spaces around the content (`.about-doodles`, positions in px from the 1022 column; side-margin ones hide below 1280px, all hide below 1080px).
 - Every About link (header, phone menu, footer) points to `about.html`; on that page the nav marks it with `aria-current="page"` (bold).
 - It keeps the site's current header and uses the home page's road footer (email + car).
 
