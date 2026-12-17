@@ -91,3 +91,10 @@ Rebuild of sicilymanganaro.com. Designs live in Figma; code implements them.
 - The tiles span the full content column (lined up with the title and the rest of the page); the arrows sit just outside it. Below 1140px wide the tiles inset 48px so the arrows stay on screen.
 - Two tiles show at a time; the arrows (back-link circle turned sideways) slide one tile and hide when there's nothing more on that side (`js/main.js`). To add a project, add its tile to each page's `.more__track`.
 - The back link sits under the carousel (`.more__back`). Every `.back-link` reads BACK TO WORK, or BACK TO HOME (→ `index.html#work`) if the visitor came from the home page.
+
+## Play page
+- `play.html` is an "infinite canvas" board of Sicily's miscellaneous pieces (`noindex`, not yet linked from the other pages' nav). Each piece is an `<li>` with `data-title`, `data-tags`, `data-ratio` (w/h) and its image(s) in `assets/images/play/`; `js/main.js` lays them out in columns, repeats them and wraps them as you drag, scroll or zoom (pinch, or Ctrl/⌘ + scroll). Styles are the infinite-canvas block in `style.css`.
+- Placement keeps similar pieces apart (kinds guessed from title/tags in `groupsOf()`, plus same first word of the title) and keeps repeats of the same piece two columns away.
+- Extra images on a piece: `canvas__alt` (crossfade), `canvas__cyc--1..3` / `--of3` (cycle), `canvas__seq--2..5` (prototype sequence). A piece with several images opens as a swipe gallery with arrows and indicator bars.
+- The caption is a bottom-right notification pill with an X (hidden for the visit via `sessionStorage`). No fades on the board's edges; the header stays the site's standard 96px.
+- `play-sphere.html` and `play-desk.html` are rejected local prototypes; they are not committed.

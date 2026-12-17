@@ -833,3 +833,802 @@ if (document.body.classList.contains('page-home')) {
     phone.addEventListener('change', start);
   });
 })();
+
+// Play page sphere (play.html, Figma 836:11105) — PROTOTYPE. Drawn with WebGL (three.js, loaded
+// from jsDelivr on this page only) so every piece is a curved patch of the ball's surface that bends
+// with it, not a flat card. The pieces sit in rows like lines of latitude: every tile in a row is the
+// same height, each keeps its real proportions, and rows are packed with one even gap. The <ul> of
+// images/videos in the page is the source list; it stays hidden and feeds the textures (a repeated
+// video shares one texture, so it decodes once). The ball spins slowly on its own; dragging turns it,
+// and on release it keeps the flick's momentum and eases back into its own spin.
+(() => {
+  const sphere = document.querySelector('[data-sphere]');
+  if (!sphere) return;
+  const list = sphere.querySelector('.sphere__ball');
+  // Each <li> holds an <img> or <video>, or is an empty placeholder with data-ratio (width / height)
+  // that draws as a gray tile until the real piece is added.
+  const pool = [...list.children].map((li) => li.querySelector('img, video') || { placeholder: true, ratio: parseFloat(li.dataset.ratio) || 1 });
+  const ROWS = 9;       // rows from pole to pole
+  const SPAN = 68;      // row centers run −68°…68°; the cramped rows right at the poles are left out
+  const GAP = 10;       // px between tiles, along a row and between rows
+  const RADIUS = 6;     // px, tile corners
+  const TILT = 0.17;    // radians: the ball leans its top slightly toward you
+
+  const ratioOf = (m) => new Promise((done) => {
+    if (m.placeholder) { done(m.ratio); return; }
+    const read = () => {
+      const w = m.naturalWidth || m.videoWidth, h = m.naturalHeight || m.videoHeight;
+      done(w && h ? w / h : 1);
+    };
+    if ((m.tagName === 'IMG' && m.complete && m.naturalWidth) || (m.tagName === 'VIDEO' && m.readyState >= 1)) read();
+    else { m.addEventListener(m.tagName === 'IMG' ? 'load' : 'loadedmetadata', read, { once: true }); m.addEventListener('error', () => done(1), { once: true }); setTimeout(read, 4000); }
+  });
+
+  Promise.all([import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'), Promise.all(pool.map(ratioOf))])
+    .then(([THREE, ratios]) => start(THREE, ratios))
+    .catch(() => sphere.classList.add('is-unsupported'));
+
+  function start(THREE, ratios) {
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    // The canvas covers the whole window (so the unfolded wall has room); the camera's view offset
+    // keeps the ball drawn exactly over the .sphere box while it's closed.
+    const canvas = renderer.domElement;
+    canvas.className = 'sphere__canvas';
+    document.body.appendChild(canvas);
+    const backdrop = document.createElement('div');
+    backdrop.className = 'sphere__backdrop';
+    document.body.appendChild(backdrop);
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'sphere__close';
+    close.textContent = 'CLOSE';
+    document.body.appendChild(close);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(40, 1, 0.01, 30);
+    const D0 = 3.9; // camera distance while it's a ball
+    const ball = new THREE.Group();
+    scene.add(ball);
+    const loader = new THREE.TextureLoader();
+    const blank = new THREE.DataTexture(new Uint8Array([224, 224, 224, 255]), 1, 1); // the Figma placeholder gray, #e0e0e0
+    blank.colorSpace = THREE.SRGBColorSpace;
+    blank.needsUpdate = true;
+    const textures = pool.map((m) => {
+      if (m.placeholder) return blank;
+      const t = m.tagName === 'VIDEO' ? new THREE.VideoTexture(m) : loader.load(m.currentSrc || m.src);
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.minFilter = THREE.LinearFilter;
+      t.generateMipmaps = false;
+      if (m.tagName === 'VIDEO') m.play().catch(() => {});
+      return t;
+    });
+
+    // Shared by every tile: how far unfolded (0 ball → 1 flat), which piece is centered, and the
+    // ball's rotation undone, so the flat wall always faces the camera.
+    const shared = {
+      uMorph: { value: 0 }, uPhiSel: { value: 0 }, uLatSel: { value: 0 },
+      uInvRot: { value: new THREE.Matrix3() },
+    };
+    const vertex = `
+      #define PI 3.141592653589793
+      uniform float uMorph; uniform float uPhiSel; uniform float uLatSel; uniform mat3 uInvRot;
+      uniform float uPhiC; uniform float uLatRow;
+      varying vec2 vUv; varying float vFacing;
+      float wrapA(float a) { return mod(a + PI, 2.0 * PI) - PI; }
+      void main() {
+        vUv = uv;
+        vec3 p = position;
+        // Where this point lands on the flat wall: its row unrolled to the row's true length,
+        // centered on the selected piece.
+        float theta = acos(clamp(p.y, -1.0, 1.0));
+        float phi = atan(p.z, -p.x);
+        float fx = (wrapA(uPhiC - uPhiSel) + wrapA(phi - uPhiC)) * cos(uLatRow);
+        float fy = (PI * 0.5 - theta) - uLatSel;
+        vec3 flatP = uInvRot * vec3(fx, fy, 1.0);
+        vec3 pos = mix(p, flatP, uMorph);
+        vec3 n = normalize(normalMatrix * normalize(mix(normal, uInvRot * vec3(0.0, 0.0, 1.0), uMorph)));
+        vec4 mv = modelViewMatrix * vec4(pos, 1.0);
+        vFacing = dot(n, normalize(-mv.xyz));
+        gl_Position = projectionMatrix * mv;
+      }`;
+    const fragment = `
+      uniform sampler2D map; uniform vec2 uSize; uniform float uRadius; uniform vec4 uCrop;
+      uniform float uMorph; uniform float uSel;
+      varying vec2 vUv; varying float vFacing;
+      void main() {
+        vec2 p = (vUv - 0.5) * uSize;
+        vec2 q = abs(p) - (uSize * 0.5 - uRadius);
+        float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - uRadius;
+        float edge = clamp(0.5 - d, 0.0, 1.0);
+        if (edge <= 0.0) discard;
+        vec4 c = texture2D(map, vUv * uCrop.xy + uCrop.zw);
+        float onBall = 0.35 + 0.65 * smoothstep(0.0, 0.55, vFacing);
+        float onWall = mix(0.4, 1.0, uSel);           // the open piece stays bright, the rest dim
+        gl_FragColor = vec4(c.rgb, edge * mix(onBall, onWall, uMorph));
+        #include <colorspace_fragment>
+      }`;
+
+    let tiles = []; // { mesh, phiC, latRow, wU, hU }
+    let pxPerUnit = 1;
+    const layout = () => {
+      const size = sphere.clientWidth;
+      pxPerUnit = size / 2;
+      ball.clear();
+      tiles = [];
+      const step = (2 * SPAN) / (ROWS - 1) * Math.PI / 180;
+      const gapA = GAP / pxPerUnit;
+      const rowH = (step - gapA) * pxPerUnit;
+      const widthOf = (i) => rowH * Math.min(Math.max(ratios[i], 0.45), 2.4);
+      const queue = [];
+      for (let r = 0; r < ROWS; r++) {
+        const lat = (-SPAN * Math.PI / 180) + r * step;
+        const ringPx = 2 * Math.PI * pxPerUnit * Math.cos(lat);
+        const row = [];
+        let used = 0;
+        while (row.length < 80) {
+          while (queue.length < pool.length * 2) queue.push(...pool.map((_, k) => k));
+          const k = queue.slice(0, 14).findIndex((i) => widthOf(i) <= ringPx - used - GAP);
+          if (k < 0) break;
+          const [i] = queue.splice(k, 1);
+          row.push({ i, w: widthOf(i) }); used += widthOf(i) + GAP;
+        }
+        const gap = row.length ? (ringPx - row.reduce((s, t) => s + t.w, 0)) / row.length : 0;
+        let along = (r % 2) * 40;
+        const thetaStart = Math.PI / 2 - lat - (step - gapA) / 2;
+        for (const { i, w } of row) {
+          const phiLen = (w / ringPx) * Math.PI * 2;
+          const phiStart = (along / ringPx) * Math.PI * 2;
+          const geo = new THREE.SphereGeometry(1, Math.max(8, Math.ceil(phiLen / 0.04)), 10, phiStart, phiLen, thetaStart, step - gapA);
+          const tileRatio = w / rowH, imgRatio = ratios[i];
+          const crop = imgRatio > tileRatio
+            ? new THREE.Vector4(tileRatio / imgRatio, 1, (1 - tileRatio / imgRatio) / 2, 0)
+            : new THREE.Vector4(1, imgRatio / tileRatio, 0, (1 - imgRatio / tileRatio) / 2);
+          const mat = new THREE.ShaderMaterial({
+            uniforms: {
+              ...shared,
+              map: { value: textures[i] }, uSize: { value: new THREE.Vector2(w, rowH) }, uRadius: { value: RADIUS },
+              uCrop: { value: crop }, uPhiC: { value: phiStart + phiLen / 2 }, uLatRow: { value: lat }, uSel: { value: 0 },
+            },
+            vertexShader: vertex, fragmentShader: fragment, transparent: true, side: THREE.FrontSide,
+          });
+          const mesh = new THREE.Mesh(geo, mat);
+          ball.add(mesh);
+          tiles.push({ mesh, phiC: phiStart + phiLen / 2, latRow: lat, wU: w / pxPerUnit, hU: rowH / pxPerUnit });
+          along += w + gap;
+        }
+      }
+    };
+
+    // Camera: sized so the ball (radius 1, at distance D0) exactly fills the .sphere box.
+    let W = 1, H = 1, tanHalf = 0.38;
+    const view = { cx: 0, cy: 0 }; // where the scene's center sits on screen, in px
+    const resize = () => {
+      W = window.innerWidth; H = window.innerHeight;
+      renderer.setSize(W, H);
+      camera.aspect = W / H;
+      const box = sphere.clientWidth;
+      tanHalf = (H * Math.tan(Math.asin(1 / D0)) * 1.01) / box;
+      camera.fov = 2 * Math.atan(tanHalf) * 180 / Math.PI;
+      camera.updateProjectionMatrix();
+    };
+    layout();
+    resize();
+    let rt;
+    window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (!open) { layout(); resize(); } }, 150); });
+
+    // State: spin and drag while closed; unfold, zoom and pan while open.
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const AUTO = reduce ? 0 : 0.0021;
+    const K = 0.005;
+    let rx = TILT, ry = 0, vx = 0, vy = AUTO;
+    let open = false, anim = null, sel = null;
+    const cam = new THREE.Vector3(0, 0, D0);
+    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const animate = (ms, step, done) => {
+      const t0 = performance.now();
+      anim = (now) => {
+        const t = Math.min((now - t0) / (reduce ? 1 : ms), 1);
+        step(ease(t));
+        if (t >= 1) { anim = null; done && done(); }
+      };
+    };
+    const flatOf = (t) => {
+      const wrap = (a) => ((a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+      return new THREE.Vector2(wrap(t.phiC - shared.uPhiSel.value) * Math.cos(t.latRow), t.latRow - shared.uLatSel.value);
+    };
+    const zoomFor = (t) => {
+      // Fill about 62% of the window's height, or 80% of its width for wide pieces.
+      const fit = Math.max(t.hU / 0.62, (t.wU / 0.8) * (H / W));
+      return 1 + fit / (2 * tanHalf);
+    };
+    const highlight = (t) => tiles.forEach((x) => { x.mesh.material.uniforms.uSel.value = x === t ? 1 : 0; });
+
+    const openTile = (t) => {
+      open = true; sel = t;
+      document.documentElement.classList.add('sphere-open');
+      // 1. turn the ball so the piece faces you, 2. unroll the surface and zoom in on it.
+      let targetY = Math.PI / 2 - t.phiC;
+      targetY += Math.round((ry - targetY) / (2 * Math.PI)) * 2 * Math.PI;
+      const fromX = rx, fromY = ry;
+      highlight(t);
+      animate(450, (e) => { rx = fromX + (t.latRow - fromX) * e; ry = fromY + (targetY - fromY) * e; }, () => {
+        shared.uPhiSel.value = t.phiC; shared.uLatSel.value = t.latRow;
+        const z = zoomFor(t);
+        const c0 = view.cx, c1 = view.cy;
+        animate(1000, (e) => {
+          shared.uMorph.value = e;
+          cam.set(0, 0, D0 + (z - D0) * e);
+          view.cx = c0 + (W / 2 - c0) * e; view.cy = c1 + (H / 2 - c1) * e;
+        });
+      });
+    };
+    const panTo = (t) => {
+      sel = t; highlight(t);
+      const f = flatOf(t), z = zoomFor(t), from = cam.clone();
+      animate(650, (e) => cam.set(from.x + (f.x - from.x) * e, from.y + (f.y - from.y) * e, from.z + (z - from.z) * e));
+    };
+    const fold = () => {
+      if (!open || anim) return;
+      const from = cam.clone();
+      const box = sphere.getBoundingClientRect();
+      const tx = box.left + box.width / 2, ty = box.top + box.height / 2, c0 = view.cx, c1 = view.cy;
+      animate(900, (e) => {
+        shared.uMorph.value = 1 - e;
+        cam.set(from.x * (1 - e), from.y * (1 - e), from.z + (D0 - from.z) * e);
+        view.cx = c0 + (tx - c0) * e; view.cy = c1 + (ty - c1) * e;
+      }, () => {
+        open = false; sel = null; highlight(null); vx = 0; vy = AUTO;
+        document.documentElement.classList.remove('sphere-open');
+      });
+    };
+    close.addEventListener('click', fold);
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') fold(); });
+
+    // Pointer: a drag turns the ball; a click (barely moved) opens, pans to, or closes a piece.
+    const ray = new THREE.Raycaster();
+    const pick = (e) => {
+      ray.setFromCamera(new THREE.Vector2((e.clientX / W) * 2 - 1, -(e.clientY / H) * 2 + 1), camera);
+      const hit = ray.intersectObjects(ball.children, false)[0];
+      return hit ? tiles.find((t) => t.mesh === hit.object) : null;
+    };
+    let down = null, dragging = false, lastX = 0, lastY = 0, lastT = 0;
+    window.addEventListener('pointerdown', (e) => {
+      if (anim || e.target === close) return;
+      if (!open && !sphere.contains(e.target)) return;
+      down = { x: e.clientX, y: e.clientY };
+      lastX = e.clientX; lastY = e.clientY; lastT = performance.now();
+      if (!open) { dragging = true; vx = 0; vy = 0; sphere.classList.add('is-dragging'); }
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (dragging) {
+        const dx = e.clientX - lastX, dy = e.clientY - lastY;
+        const now = performance.now(), dt = Math.max(now - lastT, 1);
+        ry += dx * K; rx += dy * K;
+        vy = dx * K * (16 / dt); vx = dy * K * (16 / dt);
+        lastX = e.clientX; lastY = e.clientY; lastT = now;
+      } else if (!anim && e.pointerType === 'mouse') {
+        const over = (open || sphere.contains(e.target)) && pick(e);
+        document.documentElement.classList.toggle('sphere-hover', !!over);
+      }
+    });
+    window.addEventListener('pointerup', (e) => {
+      if (!down) return;
+      const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
+      down = null;
+      if (dragging) { dragging = false; sphere.classList.remove('is-dragging'); }
+      if (moved > 6 || anim) return;
+      const t = pick(e);
+      if (!open) { if (t) { vx = 0; vy = 0; openTile(t); } }
+      else if (t && t !== sel) panTo(t);
+      else fold();
+    });
+    window.addEventListener('pointercancel', () => { down = null; dragging = false; sphere.classList.remove('is-dragging'); });
+
+    const rot = new THREE.Matrix4();
+    renderer.setAnimationLoop((now) => {
+      if (anim) anim(now);
+      else if (!open && !dragging) {
+        vx *= 0.95;
+        vy = AUTO + (vy - AUTO) * 0.95;
+        rx += vx; ry += vy;
+        rx += (TILT - rx) * 0.01;
+      }
+      ball.rotation.set(rx, ry, 0, 'XYZ');
+      ball.updateMatrix();
+      shared.uInvRot.value.setFromMatrix4(rot.copy(ball.matrix).invert());
+      if (!open) {
+        const box = sphere.getBoundingClientRect();
+        view.cx = box.left + box.width / 2; view.cy = box.top + box.height / 2;
+      }
+      // Shift the picture so the scene's center lands at view.cx/cy.
+      camera.setViewOffset(W, H, W / 2 - view.cx, H / 2 - view.cy, W, H);
+      camera.position.copy(cam);
+      renderer.render(scene, camera);
+    });
+  }
+})();
+
+// Play page "messy desk" (play.html) — PROTOTYPE. Pieces lie scattered and tilted on the desk;
+// drag one to move it (it comes to the top), click (or Enter) to pick it up: it straightens and
+// grows in the middle of the window. Click again, the backdrop, CLOSE or Esc puts it back.
+(function () {
+  const desk = document.querySelector('[data-desk]');
+  if (!desk) return;
+  const pieces = Array.from(desk.querySelectorAll('.desk__piece'));
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const phone = window.matchMedia('(max-width: 767px)');
+
+  // Same scatter on every visit (seeded random)
+  function rng(seed) {
+    return function () {
+      seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function ratioOf(p) {
+    if (p.dataset.ratio) return parseFloat(p.dataset.ratio) || 1;
+    const m = p.querySelector('img, video');
+    if (m && m.naturalWidth) return m.naturalWidth / m.naturalHeight;
+    if (m && m.videoWidth) return m.videoWidth / m.videoHeight;
+    return 1;
+  }
+
+  // Jittered grid so the pile covers the desk evenly but doesn't look like a grid
+  function scatter() {
+    const rand = rng(7);
+    const W = desk.clientWidth, H = desk.clientHeight;
+    const k = parseFloat(getComputedStyle(desk).getPropertyValue('--k')) || 1;
+    const n = pieces.length;
+    const cols = Math.max(1, Math.round(Math.sqrt(n * W / H)));
+    const rows = Math.ceil(n / cols);
+    const cells = Array.from({ length: cols * rows }, (_, i) => i);
+    for (let i = cells.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [cells[i], cells[j]] = [cells[j], cells[i]]; }
+    pieces.forEach((p, i) => {
+      const ratio = ratioOf(p);
+      const base = 12.5 + rand() * 5; // longest side, % of desk width
+      const w = ratio >= 1 ? base : base * ratio * 1.1;
+      const c = cells[i] % cols, r = Math.floor(cells[i] / cols);
+      let x = (c + 0.5 + (rand() - 0.5) * 0.7) / cols * 100;
+      let y = (r + 0.5 + (rand() - 0.5) * 0.7) / rows * 100;
+      const hw = w * k / 2, hh = (w * k / ratio) * (W / H) / 2;
+      x = Math.min(100 - hw, Math.max(hw, x));
+      y = Math.min(100 - hh, Math.max(hh, y));
+      p.style.setProperty('--ratio', ratio);
+      p.style.setProperty('--w', w.toFixed(2));
+      p.style.setProperty('--x', x.toFixed(2));
+      p.style.setProperty('--y', y.toFixed(2));
+      p.style.setProperty('--r', ((rand() - 0.5) * 18).toFixed(1));
+      p.style.zIndex = i + 1;
+    });
+  }
+  let z = pieces.length;
+
+  // Real images/videos: re-scatter once their shapes are known
+  pieces.forEach(p => {
+    const m = p.querySelector('img, video');
+    if (!m || p.dataset.ratio) return;
+    m.addEventListener(m.tagName === 'IMG' ? 'load' : 'loadedmetadata', scatter, { once: true });
+  });
+
+  scatter();
+  // Scatter-in: pieces settle onto the desk one after another
+  if (!reduce) pieces.forEach((p, i) => { p.style.transitionDelay = (i * 30) + 'ms'; });
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    desk.classList.add('is-ready');
+    setTimeout(() => pieces.forEach(p => { p.style.transitionDelay = ''; }), pieces.length * 30 + 600);
+  }));
+  phone.addEventListener('change', () => { closePiece(true); scatter(); });
+
+  // Picked-up view
+  const backdrop = document.createElement('div');
+  backdrop.className = 'desk__backdrop';
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button'; closeBtn.className = 'desk__close'; closeBtn.textContent = 'CLOSE';
+  const panel = document.createElement('div');
+  panel.className = 'desk__panel';
+  panel.setAttribute('aria-live', 'polite');
+  panel.innerHTML = '<h2 class="desk__title"></h2><p class="desk__desc"></p><ul class="desk__tags"></ul>';
+  desk.append(backdrop, panel, closeBtn);
+  let open = null;
+
+  // Desktop: piece on the left of the content column, details on the right.
+  // Phones: piece on top, details below it.
+  function openPiece(p) {
+    const d = desk.getBoundingClientRect();
+    const cx = d.left + parseFloat(p.style.getPropertyValue('--x')) / 100 * d.width;
+    const cy = d.top + parseFloat(p.style.getPropertyValue('--y')) / 100 * d.height;
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const W = Math.min(1022, vw - 2 * (phone.matches ? Math.max(20, vw * 0.13141) : 16));
+    const L = (vw - W) / 2;
+    const ow = p.offsetWidth, oh = p.offsetHeight;
+    let tx, ty, s;
+    if (phone.matches) {
+      s = Math.min(W / ow, 0.46 * vh / oh);
+      tx = vw / 2; ty = 88 + oh * s / 2;
+      Object.assign(panel.style, { left: L + 'px', width: W + 'px', top: (88 + oh * s + 28) + 'px' });
+    } else {
+      s = Math.min(0.56 * W / ow, 0.76 * vh / oh);
+      tx = L + 0.28 * W; ty = vh / 2;
+      panel.style.width = (0.36 * W) + 'px';
+      panel.style.left = (L + 0.64 * W) + 'px';
+      panel.style.top = '';
+    }
+    panel.querySelector('.desk__title').textContent = p.dataset.title || '';
+    panel.querySelector('.desk__desc').textContent = p.dataset.desc || '';
+    panel.querySelector('.desk__tags').innerHTML = '';
+    (p.dataset.tags || '').split(',').map(t => t.trim()).filter(Boolean).forEach(t => {
+      const li = document.createElement('li'); li.textContent = t; panel.querySelector('.desk__tags').append(li);
+    });
+    p.style.setProperty('--dx', (tx - cx).toFixed(1));
+    p.style.setProperty('--dy', (ty - cy).toFixed(1));
+    p.style.setProperty('--s', s.toFixed(3));
+    p.style.zIndex = ++z;
+    p.classList.add('is-open');
+    document.documentElement.classList.add('desk-open');
+    if (!phone.matches) {
+      // Center the details on the window's middle once their height is known
+      panel.style.top = (vh / 2 - panel.offsetHeight / 2) + 'px';
+    }
+    open = p;
+  }
+  function closePiece(now) {
+    if (!open) return;
+    const p = open; open = null;
+    p.classList.remove('is-open');
+    document.documentElement.classList.remove('desk-open');
+    if (now) return;
+    p.classList.add('is-closing');
+    setTimeout(() => p.classList.remove('is-closing'), 520);
+  }
+  backdrop.addEventListener('click', () => closePiece());
+  closeBtn.addEventListener('click', () => closePiece());
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closePiece(); });
+  window.addEventListener('resize', () => closePiece(true));
+
+  // Drag / click
+  pieces.forEach(p => {
+    let start = null, held = false;
+    p.addEventListener('pointerdown', e => {
+      if (e.button !== 0) return;
+      if (open) { if (open === p) closePiece(); return; }
+      e.preventDefault();
+      start = { px: e.clientX, py: e.clientY, x: parseFloat(p.style.getPropertyValue('--x')), y: parseFloat(p.style.getPropertyValue('--y')) };
+      held = false;
+      p.setPointerCapture(e.pointerId);
+    });
+    p.addEventListener('pointermove', e => {
+      if (!start) return;
+      const dx = e.clientX - start.px, dy = e.clientY - start.py;
+      if (!held && Math.hypot(dx, dy) < 5) return;
+      if (!held) { held = true; p.classList.add('is-held'); p.style.zIndex = ++z; }
+      const x = Math.min(100, Math.max(0, start.x + dx / desk.clientWidth * 100));
+      const y = Math.min(100, Math.max(0, start.y + dy / desk.clientHeight * 100));
+      p.style.setProperty('--x', x.toFixed(2));
+      p.style.setProperty('--y', y.toFixed(2));
+    });
+    const end = () => {
+      if (!start) return;
+      start = null;
+      if (held) { p.classList.remove('is-held'); held = false; }
+      else openPiece(p);
+    };
+    p.addEventListener('pointerup', end);
+    p.addEventListener('pointercancel', () => { start = null; held = false; p.classList.remove('is-held'); });
+    p.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      if (open === p) closePiece(); else if (!open) openPiece(p);
+    });
+  });
+})();
+
+// Play page "infinite canvas" (play.html) — PROTOTYPE. The pieces are laid out in loose columns,
+// repeated to fill the board, and wrapped around as you drag or scroll, so the board never ends.
+// Click a piece (without dragging) to see it up close; click anywhere, CLOSE or Esc to put it back.
+(function () {
+  const board = document.querySelector('[data-canvas]');
+  if (!board) return;
+  const phone = window.matchMedia('(max-width: 767px)');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sources = Array.from(board.querySelectorAll('.canvas__source > li')).map(li => {
+    const m = li.querySelector('img, video');
+    let ratio = parseFloat(li.dataset.ratio);
+    if (!ratio && m && m.naturalWidth) ratio = m.naturalWidth / m.naturalHeight;
+    const title = li.dataset.title || '', tags = li.dataset.tags || '';
+    return { li, ratio: Math.min(2.2, Math.max(0.42, ratio || 1)), title, tags, groups: groupsOf(title, tags) };
+  });
+  if (!sources.length) return;
+
+  // Rough "kinds" of piece, so similar ones aren't placed next to each other (a piece can be several kinds;
+  // two pieces clash if they share any). Also groups pieces of one project by the first word of the title.
+  function groupsOf(title, tags) {
+    const t = (title + ' ' + tags).toLowerCase(), g = [];
+    const kinds = {
+      apparel: /apparel|patch|socks|hat|sweatshirt|world series/,
+      paint: /painting|mural/,
+      portrait: /portrait/,
+      drawing: /illustration|drawing|sketch/,
+      editorial: /magazine|editorial|book/,
+      poster: /poster|collage/,
+      brand: /branding|personal brand|brand mascot|packaging|typeface|icon design|logo/,
+      app: /app concept/,
+      sports: /sports|soccer|olympic|commitment|world cup|baseball/
+    };
+    for (const k in kinds) if (kinds[k].test(t)) g.push(k);
+    g.push('title:' + title.toLowerCase().split(/[\s,]+/)[0]);
+    return g;
+  }
+  const clash = (a, b) => a === b || a.groups.some(g => b.groups.includes(g));
+  const mod = (a, n) => ((a % n) + n) % n;
+
+  let cols = [], PW = 0, CW = 0, GAP = 0, maxH = 0;
+  let offX = 0, offY = 0, vx = 0, vy = 0, first = true;
+  // Zoom: pieces are laid out in "board" units and drawn at z× (pinch on a trackpad or touch screen, or
+  // Ctrl/⌘ + scroll). The board is built big enough for the furthest zoom-out, so it never runs short.
+  const ZMIN = 0.5, ZMAX = 2;
+  let z = 1;
+
+  function build() {
+    board.querySelectorAll('.canvas__piece').forEach(el => el.remove());
+    const W = board.clientWidth / ZMIN, H = board.clientHeight / ZMIN;
+    CW = phone.matches ? 112 : 180; GAP = phone.matches ? 16 : 24;
+    maxH = CW / 0.42;
+    const C = Math.ceil(W / (CW + GAP)) + 2;
+    PW = C * (CW + GAP);
+    const n = sources.length;
+    const used = new Array(n).fill(0);
+    cols = [];
+    for (let c = 0; c < C; c++) {
+      const col = { items: [], h: 0, shift: (c % 2) * CW * 0.55 + ((c * 37) % 23) };
+      let j = 0;
+      while (col.h < H + maxH * 2 || j < 2) {
+        // Pick the least-used piece that doesn't clash with the two above it, or with the pieces beside it in
+        // the column to the left (and, for the last column, the first one, since the board wraps around).
+        const neighbors = col.items.slice(-2).map(it => it.el._src);
+        const side = [cols[c - 1], c === C - 1 ? cols[0] : null].filter(Boolean);
+        let pick = -1;
+        for (let k = 0; k < n; k++) {
+          const i = (c * 7 + j * 3 + k) % n, cand = sources[i];
+          const top = col.h + col.shift, bottom = top + CW / cand.ratio;
+          const beside = [], nearby = [];
+          side.forEach(sc => sc.items.forEach(it => {
+            const y = it.y + sc.shift, yb = y + it.el.offsetHeight;
+            if (yb > top - GAP && y < bottom + GAP) beside.push(it.el._src);
+          }));
+          // the same piece shouldn't repeat close by: two columns either way, well above and below
+          [cols[c - 1], cols[c - 2], c >= C - 2 ? cols[0] : null, c === C - 1 ? cols[1] : null].filter(Boolean).forEach(sc => sc.items.forEach(it => {
+            const y = it.y + sc.shift, yb = y + it.el.offsetHeight;
+            if (yb > top - maxH * 1.5 && y < bottom + maxH * 1.5) nearby.push(it.el._src);
+          }));
+          if (neighbors.concat(beside).some(o => clash(cand, o)) || nearby.includes(cand)) continue;
+          if (col.items.some(it => it.el._src === cand)) continue;
+          if (pick < 0 || used[i] < used[pick]) pick = i;
+        }
+        if (pick < 0) pick = (c * 7 + j * 3) % n;
+        used[pick]++;
+        const src = sources[pick];
+        const h = CW / src.ratio;
+        const el = document.createElement('div');
+        el.className = 'canvas__piece';
+        el.style.width = CW + 'px'; el.style.height = h + 'px';
+        el.innerHTML = '<div class="canvas__inner">' + src.li.innerHTML + '</div>';
+        el._src = src;
+        board.appendChild(el);
+        col.items.push({ el, y: col.h });
+        col.h += h + GAP;
+        j++;
+      }
+      cols.push(col);
+    }
+    if (first) { offX = (board.clientWidth - PW) / 2 + (CW + GAP); offY = -maxH * 0.6; first = false; }
+    render();
+  }
+
+  function render() {
+    cols.forEach((col, c) => {
+      const x = mod(c * (CW + GAP) + offX, PW) - (CW + GAP);
+      col.items.forEach(it => {
+        const y = mod(it.y + col.shift + offY, col.h) - maxH;
+        it.el.style.transform = 'translate3d(' + (x * z).toFixed(1) + 'px,' + (y * z).toFixed(1) + 'px,0) scale(' + z.toFixed(4) + ')';
+      });
+    });
+  }
+
+  // Drag with momentum; wheel / trackpad pans too
+  let drag = null, raf = 0;
+  function glide() {
+    if (drag || (Math.abs(vx) < 0.05 && Math.abs(vy) < 0.05)) { raf = 0; return; }
+    offX += vx; offY += vy; vx *= 0.94; vy *= 0.94;
+    render();
+    raf = requestAnimationFrame(glide);
+  }
+  board.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now(), moved: false, target: e.target.closest('.canvas__piece') };
+    vx = vy = 0;
+    board.setPointerCapture(e.pointerId);
+  });
+  board.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 5) return;
+    if (!drag.moved) { drag.moved = true; board.classList.add('is-dragging'); }
+    const now = performance.now(), dt = Math.max(1, now - drag.t);
+    vx = dx / z / dt * 16; vy = dy / z / dt * 16;
+    offX += dx / z; offY += dy / z;
+    drag.x = e.clientX; drag.y = e.clientY; drag.t = now;
+    render();
+  });
+  function endDrag() {
+    if (!drag) return;
+    const d = drag; drag = null;
+    board.classList.remove('is-dragging');
+    if (!d.moved) { if (d.target) openPiece(d.target); return; }
+    if (performance.now() - d.t > 80) vx = vy = 0;
+    if (!reduce && !raf) raf = requestAnimationFrame(glide);
+  }
+  board.addEventListener('pointerup', endDrag);
+  board.addEventListener('pointercancel', endDrag);
+  // Zoom around a point on the board (px, py: position within the board), keeping that spot under it
+  function zoomAt(nz, px, py) {
+    nz = Math.min(ZMAX, Math.max(ZMIN, nz));
+    offX += px / nz - px / z; offY += py / nz - py / z;
+    z = nz; render();
+  }
+  // Mouse wheels zoom in steps, so ease toward the target zoom to keep it smooth
+  let zt = 1, za = null, zraf = 0;
+  function easeZoom() {
+    const nz = z + (zt - z) * 0.22;
+    zoomAt(Math.abs(zt - nz) < 0.001 ? zt : nz, za.x, za.y);
+    zraf = z === zt ? 0 : requestAnimationFrame(easeZoom);
+  }
+  board.addEventListener('wheel', e => {
+    e.preventDefault();
+    const r = board.getBoundingClientRect();
+    if (e.ctrlKey || e.metaKey) {
+      // trackpad pinch arrives as Ctrl + wheel with small deltas; a mouse wheel with Ctrl/⌘ sends big ones
+      const step = e.deltaMode ? e.deltaY * 20 : e.deltaY;
+      if (Math.abs(step) < 50) { zt = Math.min(ZMAX, Math.max(ZMIN, z * Math.exp(-step * 0.01))); zoomAt(zt, e.clientX - r.left, e.clientY - r.top); cancelAnimationFrame(zraf); zraf = 0; }
+      else { zt = Math.min(ZMAX, Math.max(ZMIN, zt * Math.exp(-step * 0.0025))); za = { x: e.clientX - r.left, y: e.clientY - r.top }; if (!zraf) zraf = requestAnimationFrame(easeZoom); }
+      return;
+    }
+    offX -= e.deltaX / z; offY -= e.deltaY / z;
+    render();
+  }, { passive: false });
+  // Safari trackpad pinch
+  let gz = 1;
+  board.addEventListener('gesturestart', e => { e.preventDefault(); gz = z; });
+  board.addEventListener('gesturechange', e => {
+    e.preventDefault();
+    const r = board.getBoundingClientRect();
+    zt = gz * e.scale; zoomAt(zt, e.clientX - r.left, e.clientY - r.top);
+  });
+  // Two-finger pinch on touch screens
+  const touches = new Map();
+  let pinch = null;
+  board.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'touch') return;
+    touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (touches.size === 2) {
+      const [a, b] = [...touches.values()];
+      pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z };
+      if (drag) { drag.moved = true; drag = null; board.classList.remove('is-dragging'); }
+      vx = vy = 0;
+    }
+  });
+  board.addEventListener('pointermove', e => {
+    if (!touches.has(e.pointerId)) return;
+    touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (!pinch || touches.size < 2) return;
+    const [a, b] = [...touches.values()], r = board.getBoundingClientRect();
+    zt = pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d;
+    zoomAt(zt, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top);
+  });
+  const lift = e => { touches.delete(e.pointerId); if (touches.size < 2) pinch = null; };
+  board.addEventListener('pointerup', lift);
+  board.addEventListener('pointercancel', lift);
+
+  // Up close
+  const view = document.createElement('div');
+  view.className = 'canvas__view';
+  // Pieces with more than one image (img.canvas__alt / img.canvas__cyc) open as a small gallery: arrows on the
+  // sides (hidden at either end) and indicators on top; the board itself keeps switching on its own.
+  const ARROW = '<svg width="29" height="28" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="0.75" y="0.75" width="34.5" height="34.5" rx="17.25" stroke="currentColor" stroke-width="1.5"/><path transform="translate(-0.5 0)" d="M19.25 11C19.25 10.5858 18.9142 10.25 18.5 10.25C18.0858 10.25 17.75 10.5858 17.75 11L18.5 11L19.25 11ZM17.9697 27.5303C18.2626 27.8232 18.7374 27.8232 19.0303 27.5303L23.8033 22.7574C24.0962 22.4645 24.0962 21.9896 23.8033 21.6967C23.5104 21.4038 23.0355 21.4038 22.7426 21.6967L18.5 25.9393L14.2574 21.6967C13.9645 21.4038 13.4896 21.4038 13.1967 21.6967C12.9038 21.9896 12.9038 22.4645 13.1967 22.7574L17.9697 27.5303ZM18.5 11L17.75 11L17.75 27L18.5 27L19.25 27L19.25 11L18.5 11Z" fill="currentColor"/></svg>';
+  view.innerHTML = '<div class="canvas__stage"><ol class="canvas__dots" aria-hidden="true"></ol><div class="canvas__big"></div>' +
+    '<button class="more__arrow more__arrow--prev canvas__arrow" type="button" aria-label="Previous image">' + ARROW + '</button>' +
+    '<button class="more__arrow more__arrow--next canvas__arrow" type="button" aria-label="Next image">' + ARROW + '</button></div>' +
+    '<div class="canvas__label"><h2 class="canvas__title"></h2><ul class="canvas__tags"></ul></div>';
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button'; closeBtn.className = 'canvas__close'; closeBtn.textContent = 'CLOSE';
+  document.body.append(view, closeBtn);
+  const big = view.querySelector('.canvas__big');
+  const stage = view.querySelector('.canvas__stage'), dots = view.querySelector('.canvas__dots');
+  const prevBtn = view.querySelector('.canvas__arrow.more__arrow--prev'), nextBtn = view.querySelector('.canvas__arrow.more__arrow--next');
+  let openEl = null, slides = [], at = 0;
+
+  function fill(src) {
+    const imgs = Array.from(src.li.querySelectorAll('img')).filter(i => !i.classList.contains('canvas__seq'));
+    const gallery = imgs.length > 1;
+    if (!gallery) { big.innerHTML = src.li.innerHTML; slides = []; }
+    else {
+      big.innerHTML = imgs.map(i => '<img class="canvas__slide" src="' + i.getAttribute('src') + '" alt="' + i.alt.replace(/"/g, '&quot;') + '">').join('');
+      slides = Array.from(big.children);
+    }
+    dots.innerHTML = gallery ? imgs.map(() => '<li></li>').join('') : '';
+    stage.classList.toggle('is-gallery', gallery);
+    go(0);
+  }
+  function go(n) {
+    if (!slides.length) return;
+    at = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((im, i) => { im.style.transform = 'translateX(' + ((i - at) * 100) + '%)'; });
+    Array.from(dots.children).forEach((d, i) => d.classList.toggle('is-on', i === at));
+    prevBtn.classList.toggle('is-hidden', at === 0);
+    nextBtn.classList.toggle('is-hidden', at === slides.length - 1);
+  }
+  prevBtn.addEventListener('click', e => { e.stopPropagation(); go(at - 1); });
+  nextBtn.addEventListener('click', e => { e.stopPropagation(); go(at + 1); });
+
+  function flipFrom(el) {
+    const r = el.getBoundingClientRect(), f = big.getBoundingClientRect();
+    return 'translate(' + (r.left - f.left) + 'px,' + (r.top - f.top) + 'px) scale(' + (r.width / f.width) + ',' + (r.height / f.height) + ')';
+  }
+  function openPiece(el) {
+    const src = el._src;
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const maxW = vw * (phone.matches ? 0.86 : 0.7), maxHt = vh * (phone.matches ? 0.6 : 0.68);
+    const w = Math.min(maxW, maxHt * src.ratio);
+    big.style.width = w + 'px'; big.style.height = (w / src.ratio) + 'px';
+    fill(src);
+    view.querySelector('.canvas__title').textContent = src.title;
+    const tags = view.querySelector('.canvas__tags'); tags.innerHTML = '';
+    src.tags.split(',').map(t => t.trim()).filter(Boolean).forEach(t => { const li = document.createElement('li'); li.textContent = t; tags.append(li); });
+    big.classList.remove('is-moving');
+    big.style.transform = flipFrom(el);
+    el.style.visibility = 'hidden';
+    openEl = el;
+    big.getBoundingClientRect();
+    big.classList.add('is-moving');
+    big.style.transform = '';
+    view.classList.add('is-open');
+    document.documentElement.classList.add('canvas-open');
+  }
+  function closePiece() {
+    if (!openEl) return;
+    const el = openEl; openEl = null;
+    big.style.transform = flipFrom(el);
+    view.classList.remove('is-open');
+    document.documentElement.classList.remove('canvas-open');
+    setTimeout(() => { if (!openEl) { el.style.visibility = ''; big.classList.remove('is-moving'); big.style.transform = ''; big.innerHTML = ''; big.style.width = big.style.height = '0'; } }, 560);
+  }
+  view.addEventListener('click', closePiece);
+  closeBtn.addEventListener('click', closePiece);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closePiece();
+    else if (openEl && slides.length && e.key === 'ArrowLeft') go(at - 1);
+    else if (openEl && slides.length && e.key === 'ArrowRight') go(at + 1);
+  });
+
+  let rt = 0;
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (openEl) { openEl.style.visibility = ''; openEl = null; view.classList.remove('is-open'); document.documentElement.classList.remove('canvas-open'); big.innerHTML = ''; } build(); }, 150); });
+  build();
+})();
+
+// Play page: the caption pill's X hides it (remembered for the visit)
+(function () {
+  const cap = document.querySelector('[data-caption]');
+  if (!cap) return;
+  const main = cap.closest('.play');
+  const hide = () => main.classList.add('is-captionless');
+  try { if (sessionStorage.getItem('play:caption-hidden')) hide(); } catch (e) {}
+  cap.querySelector('.play__caption-close').addEventListener('click', () => {
+    try { sessionStorage.setItem('play:caption-hidden', '1'); } catch (e) {}
+    cap.classList.add('is-hiding');
+    setTimeout(hide, 300);
+  });
+})();
