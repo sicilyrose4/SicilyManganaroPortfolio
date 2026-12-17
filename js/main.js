@@ -1340,14 +1340,15 @@ if (document.body.classList.contains('page-home')) {
     let ratio = parseFloat(li.dataset.ratio);
     if (!ratio && m && m.naturalWidth) ratio = m.naturalWidth / m.naturalHeight;
     const title = li.dataset.title || '', tags = li.dataset.tags || '';
-    return { li, ratio: Math.min(2.2, Math.max(0.42, ratio || 1)), title, tags, groups: groupsOf(title, tags) };
+    return { li, ratio: Math.min(2.2, Math.max(0.42, ratio || 1)), title, tags, groups: groupsOf(title, tags, (li.querySelector('img') || {}).alt || '') };
   });
   if (!sources.length) return;
 
   // Rough "kinds" of piece, so similar ones aren't placed next to each other (a piece can be several kinds;
   // two pieces clash if they share any). Also groups pieces of one project by the first word of the title.
-  function groupsOf(title, tags) {
+  function groupsOf(title, tags, alt) {
     const t = (title + ' ' + tags).toLowerCase(), g = [];
+    if (/self-portrait/i.test(alt)) g.push('portrait'); // e.g. the sketch titled just "Illustration"
     const kinds = {
       apparel: /apparel|patch|socks|hat|sweatshirt|world series/,
       paint: /painting|mural/,
