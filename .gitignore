@@ -1,2 +1,7 @@
 .DS_Store
 .claude/settings.local.json
+# Play page: kept on this computer only, off the live site (Sicily, 2026-12-18)
+play.html
+play-desk.html
+play-sphere.html
+assets/images/play/

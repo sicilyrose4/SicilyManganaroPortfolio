@@ -20,6 +20,7 @@ Rebuild of sicilymanganaro.com. Designs live in Figma; code implements them.
 - Ask before inventing interactions/animations the designs don't specify.
 
 ## Publishing
+- Every page links `css/style.css?v=…` and `js/main.js?v=…`. GitHub Pages lets browsers cache files for 10 minutes, so a push that changes the CSS or JS must bump that number on every page (e.g. `sed` it to the current `date +%Y%m%d%H%M`), or visitors can get the new HTML with the old CSS and the page breaks.
 - Launched 2026-10-12: this project is the live site. `origin` is `sicilyrose4/SicilyManganaroPortfolio` (GitHub Pages from `main`, custom domain via `CNAME` → `www.sicilymanganaro.com`). Pushing `main` publishes.
 - The previous site's history is kept in the repo (merged in at launch); `~/Documents/sicily` is the old working copy.
 
@@ -93,8 +94,8 @@ Rebuild of sicilymanganaro.com. Designs live in Figma; code implements them.
 - The back link sits under the carousel (`.more__back`). Every `.back-link` reads BACK TO WORK, or BACK TO HOME (→ `index.html#work`) if the visitor came from the home page.
 
 ## Play page
-- `play.html` is an "infinite canvas" board of Sicily's miscellaneous pieces (`noindex`). Every page links it after Contact: the header nav where there is one, the phone menu (About, Contact, Play, Resume) and the footer. Each piece is an `<li>` with `data-title`, `data-tags`, `data-ratio` (w/h) and its image(s) in `assets/images/play/`; `js/main.js` lays them out in columns, repeats them and wraps them as you drag, scroll or zoom (pinch, or Ctrl/⌘ + scroll). Styles are the infinite-canvas block in `style.css`.
-- Placement keeps similar pieces apart (kinds guessed from title/tags in `groupsOf()`, plus same first word of the title) and keeps repeats of the same piece two columns away.
+- **Off the live site (2026-12-18):** Sicily didn't like it. `play.html` and `assets/images/play/` stay on this computer only (untracked and in `.gitignore`; the last published version is in git history at commit 4b6f186), and no page links it. Its styles and code stay in `style.css` / `main.js` (unused on other pages).
+- `play.html` is an "infinite canvas" board of Sicily's miscellaneous pieces (`noindex`). Each piece is an `<li>` with `data-title`, `data-tags`, `data-ratio` (w/h) and its image(s) in `assets/images/play/`; `js/main.js` lays them out in columns, repeats them and wraps them as you drag, scroll or zoom (pinch, or Ctrl/⌘ + scroll). Pieces drop into place on load; failed images retry.
+- Placement keeps similar pieces apart (kinds guessed from title/tags/alt in `groupsOf()`, plus same first word of the title) and keeps repeats of the same piece two columns away.
 - Extra images on a piece: `canvas__alt` (crossfade), `canvas__cyc--1..3` / `--of3` (cycle), `canvas__seq--2..5` (prototype sequence). A piece with several images opens as a swipe gallery with arrows and indicator bars.
-- The caption is a bottom-right notification pill with an X (hidden for the visit via `sessionStorage`). No fades on the board's edges; the header stays the site's standard 96px.
-- `play-sphere.html` and `play-desk.html` are rejected local prototypes; they are not committed.
+- `play-sphere.html` and `play-desk.html` are rejected local prototypes.
