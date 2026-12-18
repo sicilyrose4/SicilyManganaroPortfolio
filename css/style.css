@@ -650,6 +650,9 @@ a { color: inherit; text-decoration: none; }
 /* Figma 607:22537 below Frame 633 (app, walk-through, launch site, brand, earbuds, award).
    luna.html places every element at its Figma x/y inside the 1022 column, in --px, so it scales as one piece. */
 .lv { position: relative; height: calc(var(--h) * var(--px)); font-family: var(--font-sans); font-variation-settings: "opsz" 14; }
+/* Luna section headings (h2 only) in the brand's Afronaut (Adobe Fonts kit wej3vzo, linked in luna.html; one weight) */
+.lv h2.lv__t { font-family: "afronaut", var(--font-sans); font-weight: 400; font-variation-settings: normal; }
+.lv h3.lv__t { font-weight: 600; } /* smaller headings stay DM Sans SemiBold */
 .lv > *, .lv__group > * {
   position: absolute;
   left: calc(var(--x) * var(--px));
@@ -660,7 +663,7 @@ a { color: inherit; text-decoration: none; }
 .lv__band, .lv__rule, .lv__img, .lv__video, .lv__clip { height: calc(var(--h) * var(--px)); }
 .lv__band { opacity: 0.3; } /* Figma fill opacity 30% */
 .lv__rule { background: #000; } /* dividers between the app sections */
-.lv__arrow { height: auto; }
+.lv__arrow { height: auto; filter: grayscale(1); opacity: 0.45; } /* subtle gray instead of the bright blue (the SVGs are unchanged) */
 .lv__img { object-fit: cover; border-radius: calc(var(--r, 0) * var(--px)); }
 /* Floating product renders: their export carries the page's #111, which "lighten" drops over the navy band */
 .lv__img--float { object-fit: contain; mix-blend-mode: lighten; }
@@ -2091,11 +2094,30 @@ a { color: inherit; text-decoration: none; }
 .wh-feed--down { left: calc(50% + 449px); }
 .wh-feed__track { position: absolute; top: -16px; left: 0; }
 .wh-feed__track img { display: block; width: 51px; height: 529px; max-width: none; margin-bottom: 105px; } /* 634 = one loop */
+.wh-feed { --loop: -634px; }
 @media (prefers-reduced-motion: no-preference) {
   .wh-feed--up .wh-feed__track { animation: wh-feed-up 8s linear infinite; }
   .wh-feed--down .wh-feed__track { animation: wh-feed-up 8s linear infinite reverse; }
 }
-@keyframes wh-feed-up { from { transform: translateY(0); } to { transform: translateY(-634px); } }
+@keyframes wh-feed-up { from { transform: translateY(0); } to { transform: translateY(var(--loop)); } }
+/* Phones: the icons run as two horizontal strips along the top and bottom of the section instead
+   (social-row.svg is social-column.svg's icons side by side; 32 tall, so one loop is 634 × 32/56 = 362) */
+.wh-iconrow { display: none; }
+@media (max-width: 767px) {
+  .wh-problem .wh-feed { display: none; }
+  .page-whim .wh-problem { padding-top: 108px; padding-bottom: 108px; } /* room for the strips: 48px between them and the text */
+  .wh-iconrow { display: block; position: absolute; left: 0; right: 0; height: 32px; overflow: hidden; pointer-events: none; }
+  .wh-iconrow--left { top: 28px; }
+  .wh-iconrow--right { bottom: 28px; }
+  .wh-iconrow__track { display: flex; width: max-content; }
+  .wh-iconrow__track img { display: block; width: 302px; height: 32px; max-width: none; margin-right: 60px; opacity: 0.4; }
+  .wh-iconrow--right .wh-iconrow__track { margin-left: -181px; } /* half a step, so the rows don't line up */
+}
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .wh-iconrow--left .wh-iconrow__track { animation: wh-iconrow 8s linear infinite; }
+  .wh-iconrow--right .wh-iconrow__track { animation: wh-iconrow 8s linear infinite reverse; }
+}
+@keyframes wh-iconrow { from { transform: translateX(0); } to { transform: translateX(-362px); } }
 
 /* Shell hover: cards rise a little and their corners cut in like a shell plate (Process 06) */
 @property --wh-cut { syntax: "<length>"; inherits: false; initial-value: 0px; }
@@ -2221,7 +2243,11 @@ a { color: inherit; text-decoration: none; }
   .wh-navs__hint { padding-left: 460px; }
 }
 @media (max-width: 1000px) {
-  .wh-feed { display: none; }
+  /* The icon columns shrink into the side margins (32 wide, so one loop is 634 × 32/51) */
+  .wh-feed { width: 32px; --loop: -398px; }
+  .wh-feed--up { left: calc((max(20px, 13.141vw) - 32px) / 2); }
+  .wh-feed--down { left: auto; right: calc((max(20px, 13.141vw) - 32px) / 2); }
+  .wh-feed__track img { width: 32px; height: 332px; margin-bottom: 66px; }
   .wh-principles { grid-template-columns: 1fr 1fr; }
   .wh-palette { grid-template-columns: repeat(3, 1fr); }
   .wh-navs { flex-direction: column; transform: none; }
@@ -2416,13 +2442,11 @@ a { color: inherit; text-decoration: none; }
   .wh-crit q { font-size: 24px; line-height: 31px; }
 }
 @media (max-width: 767px) { .wh-feature__text { width: var(--wh-col); max-width: 420px; } }
-/* Whim's project facts: the same list as the other case studies (.ws-meta), side by side under the intro */
-.wh-meta { width: auto; margin: 28px 0 0; display: flex; gap: 48px; }
-.wh-meta div + div { margin-top: 0; }
-.wh-meta dt { font-family: var(--wh-sans); color: var(--wh-stone); }
-.wh-meta dd { font-family: var(--wh-sans); color: var(--wh-ink); }
-.wh-meta + .wh-cta { margin-top: 32px; }
-.wh-meta dd { margin-left: 0; }
+/* Whim's project line: the same style as the other case studies' (.case__meta, .dp-meta, .bd-meta), in Whim's sans and stone */
+.page-whim .wh-meta { margin: 28px 0 0; font-family: var(--wh-sans); color: var(--wh-stone); font-size: 12px; font-weight: 500; line-height: 18px; letter-spacing: 0.08em; white-space: pre; }
+/* Bone Dry's project line under the summary: the same style as Luna's and Drop's (.case__meta, .dp-meta) */
+.bd .bd-meta, .ws-intro .bd-meta { margin: 15px 0 0; color: #94a9d3; font-size: 12px; font-weight: 500; line-height: 18px; letter-spacing: 0.08em; white-space: pre-wrap; }
+.bd-meta span { white-space: nowrap; } /* on narrow screens it breaks between the parts, never inside one */
 .wh-head--left { align-items: flex-start; text-align: left; }
 /* the features list: one column as wide as the widest row, centred; the label sits at its left edge */
 .wh-features { display: grid; justify-content: center; row-gap: 48px; }
