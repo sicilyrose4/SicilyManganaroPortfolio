@@ -182,6 +182,51 @@ if (arts.length) {
   scheduleBlink();
 }
 
+// Luna (.lv): runs before the page fade-in below so it can take these elements out of it.
+// 1) Big headings: each word drifts up in turn. 2) Sketch → arrow → screen rows: the sketch
+// rises in, the arrow draws left to right, then the next screen rises in (style.css, .lv-*).
+(() => {
+  const lv = document.querySelector('.lv');
+  if (!lv || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+  const once = (el, fn, threshold = 0.2) => {
+    const o = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { o.disconnect(); fn(); } }, { threshold });
+    o.observe(el);
+  };
+  lv.querySelectorAll('h2.lv__t').forEach((h) => {
+    h.removeAttribute('data-reveal');
+    const words = h.textContent.trim().split(/\s+/);
+    h.setAttribute('aria-label', h.textContent.trim());
+    h.innerHTML = words.map((w, i) => `<span class="lv-word" aria-hidden="true" style="--i:${i}">${w}</span>`).join(' ');
+    h.classList.add('lv-words');
+    once(h, () => h.classList.add('is-in'), 0.6);
+  });
+  const box = (el) => {
+    const v = (k) => parseFloat(el.style.getPropertyValue(k));
+    return { x: v('--x'), y: v('--y'), w: v('--w'), h: v('--h') || 0 };
+  };
+  const imgs = [...lv.querySelectorAll(':scope > .lv__img')].map((el) => ({ el, ...box(el) }));
+  const chains = [];
+  lv.querySelectorAll(':scope > .lv__arrow').forEach((a) => {
+    const b = box(a); const cy = b.y + 6;
+    const row = imgs.filter((m) => m.y <= cy && m.y + m.h >= cy);
+    const left = row.filter((m) => m.x + m.w <= b.x + 4).sort((p, q) => (q.x + q.w) - (p.x + p.w))[0];
+    const right = row.filter((m) => m.x >= b.x + b.w - 4).sort((p, q) => p.x - q.x)[0];
+    if (!left || !right) return;
+    let c = chains.find((ch) => ch.includes(left.el) || ch.includes(right.el));
+    if (!c) chains.push(c = []);
+    [left.el, a, right.el].forEach((el) => { if (!c.includes(el)) c.push(el); });
+  });
+  chains.forEach((c) => {
+    c.sort((p, q) => box(p).x - box(q).x);
+    c.forEach((el, i) => {
+      el.removeAttribute('data-reveal');
+      el.classList.add(el.classList.contains('lv__arrow') ? 'lv-draw' : 'lv-rise');
+      el.style.setProperty('--d', `${i * 380}ms`);
+    });
+    once(c[0], () => c.forEach((el) => el.classList.add('is-in')));
+  });
+})();
+
 // Page fade-in for every page: [data-reveal] blocks fade up (see style.css). Blocks on screen
 // at load get the full entrance, staggered in order; blocks reached by scrolling rise in
 // once a fifth of them is on screen, so the motion is actually seen.
