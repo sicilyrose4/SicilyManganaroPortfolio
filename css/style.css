@@ -1090,7 +1090,7 @@ a { color: inherit; text-decoration: none; }
 
 @media (max-width: 900px) {
   .dp-intro, .dp-concept, .dp-user { flex-direction: column; }
-  .dp .dp-intro__logo { width: min(280px, 70%); margin-top: 0; }
+  .dp .dp-intro__logo { display: none; } /* stacked under the text it looked odd (Sicily): tablets and phones go straight from the intro to the hero */
   .dp .dp-concept__drone, .dp .dp-user__card { width: min(400px, 100%); }
   .dp-hovers { flex-wrap: wrap; }
 }
