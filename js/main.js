@@ -93,7 +93,7 @@ if (title) {
 // that and bobs the hovered doodle until the cursor leaves (finishing its current bob).
 // .is-ambient (1 cycle) and .is-bobbing (looping) share the same keyframes, so switching
 // between them mid-bob continues smoothly instead of restarting.
-const doodles = [...document.querySelectorAll('.doodle')];
+const doodles = [...document.querySelectorAll('.doodle')].filter((d) => !d.closest('.hero__art'));
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const AMBIENT_GAP_MS = 200; // pause between one doodle's bob and the next
 let hoveredDoodle = null;
@@ -181,6 +181,40 @@ if (arts.length) {
   };
   scheduleBlink();
 }
+
+// Hero motion (style.css "Hero motion"): each doodle gets its own wiggle and start offset so they never
+// move in step, plus an accent-blue tint in its exact shape for hover; the mouse position (-1…1 from the
+// drawing's center) drives her lean and the doodle circle's drift. Mouse only: touch leaves them centered.
+(() => {
+  const art = document.querySelector('.hero__art');
+  if (!art || !art.querySelector('.hero__figure')) return;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  art.querySelectorAll('.doodle').forEach((d, i) => {
+    d.style.setProperty('--i', i); // entrance stagger order
+    d.style.setProperty('--t', rnd(3.5, 6).toFixed(2) + 's');
+    d.style.setProperty('--d', (-rnd(0, 6)).toFixed(2) + 's');
+    d.style.setProperty('--dy', rnd(2, 4).toFixed(1) + 'px');
+    d.style.setProperty('--r', (rnd(4, 8) * (Math.random() < 0.5 ? -1 : 1)).toFixed(1) + 'deg');
+    const img = d.querySelector('img');
+    const tint = document.createElement('span');
+    tint.className = 'doodle__tint';
+    tint.style.setProperty('--m', `url("${img.src}")`);
+    d.appendChild(tint);
+  });
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let raf = 0;
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse' || raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      const r = art.getBoundingClientRect();
+      const mx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width * 0.9)));
+      const my = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (r.height * 0.9)));
+      art.style.setProperty('--mx', mx.toFixed(3));
+      art.style.setProperty('--my', my.toFixed(3));
+    });
+  }, { passive: true });
+})();
 
 // Luna (.lv): runs before the page fade-in below so it can take these elements out of it.
 // 1) Big headings: each word drifts up in turn. 2) Sketch → arrow → screen rows: the sketch

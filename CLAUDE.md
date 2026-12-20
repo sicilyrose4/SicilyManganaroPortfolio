@@ -63,6 +63,9 @@ Rebuild of sicilymanganaro.com. Designs live in Figma; code implements them.
 - Every page starts with the `.mgate` block (bar + menu); if you add a page, copy it in right after `<body>`.
 - About uses the road footer with its email line kept invisible (`.site-footer__contact--spacer`): the road and car are measured from that line, so don't delete it.
 
+## Home hero motion
+- Hero motion (2026-12-19, approved from `hero-motion-test.html`, a local-only test page): her upper body is cut from `desk.png` along the desk top and laptop edge (`desk-body.png` / `desk-blink-body.png`; `desk-rest.png` is the rest, `desk-laptop.png` redraws the lid on top filled with the page color, plus hidden dark fill behind it so no seam shows). It breathes, sways and leans toward the mouse by slanting (skewX) from the desk line. The doodles keep their circle: it sways, swells with her breath and shifts toward the mouse as one piece; each doodle wiggles in place and turns accent blue on hover (a mask tint added by `js/main.js`). The hero's stars-6 doodle was swapped for a small star-3 and `bubble-3.png` (the "o" from bubble-2). Hero doodles are left out of the one-at-a-time bob (other pages keep it).
+
 ## Home hero on tablets
 - 768–900px: text left, drawing right (46% wide), heading scaled down; Sicily didn't want the text above the drawing or a stacked layout with empty space. Phones stay stacked, drawing first.
 
