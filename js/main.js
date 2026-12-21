@@ -50,44 +50,17 @@ if (backLinks.length) {
 // Fetch DM Mono Medium up front so the first hover-bold doesn't wait on a download.
 if (document.fonts) document.fonts.load('500 14px "DM Mono"');
 
-// Hero title: wrap each letter in a span for the load-in wave (see .char in style.css).
-// Words stay unbreakable; screen readers get the plain text via aria-label.
-// Separate inline-blocks lose the font's kerning, so each letter's x is measured in the
-// unsplit text first and the split letters get margins to land back on those spots.
-const title = document.querySelector('.hero__title');
-if (title) {
-  document.fonts.ready.then(() => {
-    const text = title.textContent;
-    const textNode = title.firstChild;
-    const origin = title.getBoundingClientRect().left;
-    const range = document.createRange();
-    const targetX = [];
-    for (let i = 0; i < text.length; i++) {
-      range.setStart(textNode, i);
-      range.setEnd(textNode, i + 1);
-      targetX.push(range.getBoundingClientRect().left - origin);
-    }
-
-    let ci = 0;
-    title.setAttribute('aria-label', text);
-    title.innerHTML = text.split(' ').map((word) =>
-      '<span class="word" aria-hidden="true">' +
-      [...word].map((ch) => `<span class="char" style="--ci:${ci++}">${ch}</span>`).join('') +
-      '</span>'
-    ).join(' ');
-
-    // Walk the letters left to right, nudging each one's right margin so the next lands on its target.
-    const chars = title.querySelectorAll('.char');
-    const letterIndex = [...text].flatMap((ch, i) => (ch === ' ' ? [] : [i]));
-    chars.forEach((char, n) => {
-      const next = chars[n + 1];
-      if (!next) return;
-      const drift = targetX[letterIndex[n + 1]] - (next.getBoundingClientRect().left - origin);
-      char.style.marginRight = `${drift}px`;
-    });
-    title.classList.add('is-split');
+// Home heading: each letter becomes a span so it can fill in from gray, one after the other (style.css, ink-in).
+(() => {
+  const title = document.querySelector('.hero__title');
+  if (!title) return;
+  title.setAttribute('aria-label', title.textContent.trim());
+  let ci = 0;
+  title.querySelectorAll('.line').forEach((line) => {
+    line.setAttribute('aria-hidden', 'true');
+    line.innerHTML = [...line.textContent].map((ch) => (ch === ' ' ? ' ' : `<span class="char" style="--ci:${ci++}">${ch}</span>`)).join('');
   });
-}
+})();
 
 // Hero doodles: when idle, one random doodle at a time does a single bob. Hovering pauses
 // that and bobs the hovered doodle until the cursor leaves (finishing its current bob).
@@ -139,30 +112,76 @@ doodles.forEach((doodle) => {
 });
 scheduleAmbient(2600 + enterOffset); // after the page-load entrance finishes
 
-// TAKE A LOOK fades out as the first project scrolls into view: fully visible until the Workshop
-// card's image area starts entering from the bottom, gone once that area is fully on screen.
-// The fade drives the children (the link itself runs the page-load entrance animation).
-const cta = document.querySelector('.hero__cta');
-const firstMedia = document.querySelector('.project-card__media');
-if (cta && firstMedia) {
-  const phone = window.matchMedia('(max-width: 767px)');
-  const updateCtaFade = () => {
-    // Fade runs over the scroll distance between "media starts entering" and "media fully in view",
-    // measured from the top of the page, so on tall screens it always starts fully visible.
-    const r = firstMedia.getBoundingClientRect();
-    const topInDoc = r.top + scrollY;
-    const start = Math.max(0, topInDoc - innerHeight);
-    // Phones fade over half the image's height, so it clears a little quicker
-    const end = topInDoc + r.height * (phone.matches ? 0.5 : 1) - innerHeight;
-    const progress = end <= 0 ? 0 : Math.min(1, Math.max(0, (scrollY - start) / (end - start)));
-    const fade = 1 - progress;
-    cta.style.setProperty('--scroll-fade', fade.toFixed(3));
-    cta.style.pointerEvents = fade < 0.05 ? 'none' : '';
+// Featured work: the left column shows the text of whichever panel crosses the middle of the window.
+// Each project's text is copied from its .fw-item__head, so it's only written once in the HTML.
+(() => {
+  const fw = document.querySelector('.fw');
+  if (!fw) return;
+  const items = [...fw.querySelectorAll('.fw-item')];
+  const box = fw.querySelector('.fw-rail__slides');
+  const slides = items.map((item) => {
+    const a = document.createElement('a');
+    a.className = 'fw-slide';
+    a.href = item.getAttribute('href');
+    a.tabIndex = -1; // the panel itself is the keyboard link
+    item.querySelectorAll('.fw-item__head > *').forEach((el) => {
+      const p = document.createElement('p');
+      p.className = el.className;
+      p.textContent = el.textContent;
+      a.appendChild(p);
+    });
+    box.appendChild(a);
+    return a;
+  });
+  let current = -1;
+  const update = () => {
+    const mid = innerHeight / 2;
+    let n = 0;
+    items.forEach((item, i) => { if (item.getBoundingClientRect().top <= mid) n = i; });
+    if (n === current) return;
+    current = n;
+    slides.forEach((s, i) => s.classList.toggle('is-on', i === n));
   };
-  addEventListener('scroll', updateCtaFade, { passive: true });
-  addEventListener('resize', updateCtaFade);
-  updateCtaFade();
-}
+  addEventListener('scroll', update, { passive: true });
+  addEventListener('resize', update);
+  update();
+})();
+
+// Featured work: over a panel the mouse becomes a "VIEW" circle in that project's color (.fw-cursor in style.css).
+// Mouse and trackpad only. Scrolling moves the panels under a still mouse, so the color is rechecked then too.
+(() => {
+  const fw = document.querySelector('.fw');
+  if (!fw || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  const dot = document.createElement('div');
+  dot.className = 'fw-cursor';
+  dot.setAttribute('aria-hidden', 'true');
+  dot.innerHTML = '<span>VIEW</span>';
+  document.body.appendChild(dot);
+  fw.classList.add('fw--cursor');
+  let x = -1, y = -1, item = null, raf = 0;
+  const over = (el) => {
+    const panel = el && el.closest ? el.closest('.fw-panel') : null;
+    const next = panel ? panel.closest('.fw-item') : null;
+    if (next === item) return;
+    item = next;
+    dot.classList.toggle('is-on', !!item);
+    if (!item) return; // keep the last color while it fades out
+    const cs = getComputedStyle(item);
+    dot.style.setProperty('--view', cs.getPropertyValue('--view'));
+    dot.style.setProperty('--view-ink', cs.getPropertyValue('--view-ink') || '#fff');
+  };
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return over(null);
+    x = e.clientX; y = e.clientY;
+    dot.style.transform = `translate(${x}px, ${y}px)`;
+    over(e.target);
+  }, { passive: true });
+  addEventListener('scroll', () => {
+    if (x < 0 || raf) return;
+    raf = requestAnimationFrame(() => { raf = 0; if (x >= 0) over(document.elementFromPoint(x, y)); });
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => { x = -1; over(null); });
+})();
 
 // Hero illustration: blink every ~1.5–4s (occasionally a double blink).
 // (Every page has the phone screen's copy of the drawing too, so blink them all.)
@@ -216,6 +235,29 @@ if (arts.length) {
   }, { passive: true });
 })();
 
+// Star row that grows with the scroll (.star-row--grow, home): a short start shows at the top of the page and the
+// line reaches the right edge only once part of the second project's panel is in view (12% of the window height), or
+// just before the row leaves the top on short windows. Scrolling back up shortens it.
+(() => {
+  const row = document.querySelector('.star-row--grow');
+  if (!row || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const START = 0.12;
+  const second = document.querySelectorAll('.fw-panel')[1];
+  let raf = 0;
+  const update = () => {
+    raf = 0;
+    const y = row.getBoundingClientRect().top + scrollY;       // where the row sits on the page
+    const from = Math.max(0, y - innerHeight * 0.97), full = second ? second.getBoundingClientRect().top + scrollY - innerHeight * 0.88 : y - innerHeight * 0.4;
+    const to = Math.max(from + 200, Math.min(full, y - 30));
+    const p = Math.max(0, Math.min(1, (scrollY - from) / (to - from)));
+    row.style.setProperty('--grow', (START + (1 - START) * p).toFixed(4));
+  };
+  const queue = () => { if (!raf) raf = requestAnimationFrame(update); };
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue);
+  update();
+})();
+
 // Luna (.lv): runs before the page fade-in below so it can take these elements out of it.
 // 1) Big headings: each word drifts up in turn. 2) Sketch → arrow → screen rows: the sketch
 // rises in, the arrow draws left to right, then the next screen rises in (style.css, .lv-*).
@@ -259,6 +301,19 @@ if (arts.length) {
     });
     once(c[0], () => c.forEach((el) => el.classList.add('is-in')));
   });
+})();
+
+// Home covers: short product clips (Luna, Whim) play only while their card is on screen.
+// With reduced motion they stay on their poster frame.
+(() => {
+  const vids = document.querySelectorAll('video[data-cover-video]');
+  if (!vids.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    const v = e.target;
+    if (e.isIntersecting) { if (v.preload === 'none') { v.preload = 'auto'; v.load(); } v.play().catch(() => {}); }
+    else v.pause();
+  }), { threshold: 0.25 });
+  vids.forEach((v) => io.observe(v));
 })();
 
 // Page fade-in for every page: [data-reveal] blocks fade up (see style.css). Blocks on screen
@@ -594,6 +649,7 @@ if (mgate) {
     }
   };
   toggle.addEventListener('click', () => setOpen(!mgate.classList.contains('is-open')));
+  menu.addEventListener('click', (e) => { if (e.target.closest('a[href^="#"]')) setOpen(false); }); // Work, on the home page itself
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && mgate.classList.contains('is-open')) { setOpen(false); toggle.focus(); } });
 }
 

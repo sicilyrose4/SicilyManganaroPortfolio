@@ -21,9 +21,9 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=202612192237">
-  <script src="js/main.js?v=202612192237" defer></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap">
+  <link rel="stylesheet" href="css/style.css?v=202612211711">
+  <script src="js/main.js?v=202612211711" defer></script>
   <script>document.documentElement.classList.add('js')</script>
   <script>
     // Arriving from a dark page (e.g. Luna's BACK TO HOME): start dark and fade to light first.
@@ -42,6 +42,7 @@
       </button>
     </div>
     <nav class="mgate__menu" id="mgate-menu" aria-label="Menu" hidden>
+      <a href="#work">Work</a>
       <a href="about.html">About</a>
       <a href="mailto:sicilymanganaro@gmail.com">Contact</a>
       <a href="assets/docs/sicily-manganaro-resume.pdf" target="_blank" rel="noopener">Resume</a>
@@ -54,6 +55,7 @@
         <img src="assets/images/logo-sm.svg" width="35" height="26.8086" alt="">
       </a>
       <nav class="site-nav" aria-label="Main">
+        <a href="#work">Work</a>
         <a href="about.html">About</a>
         <a href="mailto:sicilymanganaro@gmail.com">Contact</a>
       </nav>
@@ -61,24 +63,22 @@
     <a class="pill-button" href="assets/docs/sicily-manganaro-resume.pdf" target="_blank" rel="noopener">
       Resume
       <!-- Inline copy of assets/images/arrow-up-right.svg so it can follow the text color on hover -->
-      <svg class="pill-button__arrow" width="11.5" height="11.5" viewBox="0 0 11.5 11.5" fill="none" aria-hidden="true"><path d="M0.21967 10.2197C-0.0732233 10.5126 -0.0732233 10.9874 0.21967 11.2803C0.512563 11.5732 0.987437 11.5732 1.28033 11.2803L0.75 10.75L0.21967 10.2197ZM11.5 0.75C11.5 0.335787 11.1642 3.57628e-07 10.75 3.57628e-07L4 0C3.58579 0 3.25 0.335786 3.25 0.75C3.25 1.16421 3.58579 1.5 4 1.5L10 1.5L10 7.5C10 7.91421 10.3358 8.25 10.75 8.25C11.1642 8.25 11.5 7.91421 11.5 7.5L11.5 0.75ZM0.75 10.75L1.28033 11.2803L11.2803 1.28033L10.75 0.75L10.2197 0.21967L0.21967 10.2197L0.75 10.75Z" fill="currentColor"/></svg>
+      <svg class="pill-button__arrow" width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true"><path d="M0.146447 10.1464C-0.0488155 10.3417 -0.0488155 10.6583 0.146447 10.8536C0.341709 11.0488 0.658291 11.0488 0.853553 10.8536L0.5 10.5L0.146447 10.1464ZM0.5 10.5L0.853553 10.8536L10.8536 0.853554L10.5 0.5L10.1464 0.146447L0.146447 10.1464L0.5 10.5ZM11 0.5C11 0.223858 10.7761 2.38419e-07 10.5 2.38419e-07L6 0C5.72386 0 5.5 0.223858 5.5 0.5C5.5 0.776142 5.72386 1 6 1L10 1L10 5C10 5.27614 10.2239 5.5 10.5 5.5C10.7761 5.5 11 5.27614 11 5L11 0.5Z" fill="currentColor"/></svg>
     </a>
   </header>
 
   <main>
-    <!-- Figma 200:1841 hero -->
+    <!-- Hero (Figma 855:11816) -->
     <section class="hero container">
       <div class="hero__text">
-        <h1 class="hero__title">Hi, I’m Sicily.</h1>
-        <p class="hero__intro">I’m a product designer who combines interaction and brand design to make work that’s memorable in the right ways.<span class="hero__break" aria-hidden="true"></span> Looking for full-time product design roles starting in 2027.</p>
-        <a class="hero__cta" href="#work">
-          <!-- Inline copy of assets/images/arrow-down-circle.svg so it can fill on hover -->
-          <svg class="hero__cta-icon" width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="0.75" y="0.75" width="34.5" height="34.5" rx="17.25" stroke="var(--accent)" stroke-width="1.5"/><path transform="translate(-0.5 0)" d="M19.25 11C19.25 10.5858 18.9142 10.25 18.5 10.25C18.0858 10.25 17.75 10.5858 17.75 11L18.5 11L19.25 11ZM17.9697 27.5303C18.2626 27.8232 18.7374 27.8232 19.0303 27.5303L23.8033 22.7574C24.0962 22.4645 24.0962 21.9896 23.8033 21.6967C23.5104 21.4038 23.0355 21.4038 22.7426 21.6967L18.5 25.9393L14.2574 21.6967C13.9645 21.4038 13.4896 21.4038 13.1967 21.6967C12.9038 21.9896 12.9038 22.4645 13.1967 22.7574L17.9697 27.5303ZM18.5 11L17.75 11L17.75 27L18.5 27L19.25 27L19.25 11L18.5 11Z" fill="currentColor"/></svg>
-          <span>TAKE A L<span class="k-64">O</span><span class="k-48">O</span>K</span>
+        <h1 class="hero__title"><span class="line">Combining interaction </span><span class="line">and brand design to make </span><span class="line">work that’s memorable </span><span class="line">in the right ways.</span></h1>
+        <a class="hero__note" href="#work">
+          <img src="assets/images/hero/arrow-down-thin.svg" width="8.28446" height="31.125" alt="">
+          <span><span class="line">Recently designing AI planning tools at Workshop. </span><span class="line">Looking for full-time product design roles starting in 2027.</span></span>
         </a>
       </div>
 
-      <!-- Figma 200:1866. --x/--y/--w are px in the original 531×643 group space; the group now renders at 498 wide. -->
+      <!-- Figma 855:11801 (drawing) + 855:11802 (doodles). --x/--y/--w are px in the original 531×643 group space; the group renders at 571.5 wide. -->
       <div class="hero__art">
         <!-- Her upper body is cut from desk.png along the desk top and laptop edge (desk-body / desk-blink-body);
              desk-rest is everything else, desk-laptop redraws the lid on top. Nothing is redrawn. -->
@@ -89,122 +89,123 @@
             <img class="hero__eyes-shut" src="assets/images/hero/desk-blink-body.png" width="1062" height="979" alt="">
           </span></span></div>
           <img class="hero__laptop" src="assets/images/hero/desk-laptop.png" width="1062" height="979" alt="">
+          <img class="hero__laptop-tint" src="assets/images/hero/laptop-tint.svg" width="215.573" height="130.531" alt=""><!-- Figma 855:11800 -->
         </div>
         <div class="hero__halo"><div class="hero__orbit"><div class="hero__swell">
-          <span class="doodle doodle--stars-1" style="--x:279.29; --y:26.38; --w:95.49"><img src="assets/images/hero/stars-1.png" width="191" height="145" alt=""></span>
-          <span class="doodle doodle--stars-2" style="--x:102.63; --y:12.45; --w:125.16"><img src="assets/images/hero/stars-2.png" width="250" height="176" alt=""></span>
-          <span class="doodle doodle--bubble-1" style="--x:294.16; --y:109.93; --w:107.08"><img src="assets/images/hero/bubble-1.png" width="214" height="44" alt=""></span>
-          <span class="doodle" style="--x:130.95; --y:137.40; --w:26.65"><img src="assets/images/hero/bubble-2.png" width="53" height="45" alt=""></span>
-          <span class="doodle" style="--x:346.97; --y:221.54; --w:32.22"><img src="assets/images/hero/cursor.png" width="64" height="80" alt=""></span>
-          <span class="doodle" style="--x:379.19; --y:168.23; --w:18.77"><img src="assets/images/hero/star-3.png" width="38" height="40" alt=""></span>
-          <span class="doodle" style="--x:294.36; --y:133.69; --w:44.50"><img src="assets/images/hero/stars-4.png" width="89" height="138" alt=""></span>
-          <span class="doodle" style="--x:47.28; --y:137.40; --w:46.36"><img src="assets/images/hero/line-height.png" width="93" height="95" alt=""></span>
-          <span class="doodle" style="--x:231.78; --y:92.21; --w:39.63"><img src="assets/images/hero/pen-tool.png" width="79" height="76" alt=""></span>
-          <span class="doodle" style="--x:113.80; --y:199.52; --w:17.15"><img src="assets/images/hero/stars-7.png" width="34" height="44" alt=""></span>
-          <span class="doodle" style="--x:332.65; --y:112.34; --w:30.13"><img src="assets/images/hero/stars-5.png" width="60" height="60" alt=""></span>
-          <span class="doodle" style="--x:143.32; --y:72.54; --w:36.16"><img src="assets/images/hero/color-picker.png" width="72" height="96" alt=""></span>
-          <span class="doodle" style="--x:76; --y:226; --w:11.5"><img src="assets/images/hero/star-3.png" width="38" height="40" alt=""></span>
-          <span class="doodle" style="--x:113; --y:252; --w:9.5"><img src="assets/images/hero/bubble-3.png" width="21" height="23" alt=""></span>
+          <span class="doodle" style="--x:266.09; --y:43.92; --w:75.50"><img src="assets/images/hero/stars-1.png" width="191" height="145" alt=""></span>
+          <span class="doodle doodle--stars-2" style="--x:110.59; --y:39.55; --w:98.96"><img src="assets/images/hero/stars-2.png" width="250" height="176" alt=""></span>
+          <span class="doodle doodle--flip" style="--x:185.26; --y:116.31; --w:84.67"><img src="assets/images/hero/bubble-1.png" width="214" height="44" alt=""></span>
+          <span class="doodle" style="--x:148.80; --y:131.70; --w:21.07"><img src="assets/images/hero/bubble-2.png" width="53" height="45" alt=""></span>
+          <span class="doodle" style="--x:319.59; --y:198.22; --w:25.47"><img src="assets/images/hero/cursor.png" width="64" height="80" alt=""></span>
+          <span class="doodle" style="--x:345.07; --y:156.07; --w:14.84"><img src="assets/images/hero/star-3.png" width="38" height="40" alt=""></span>
+          <span class="doodle" style="--x:278.00; --y:128.76; --w:35.19"><img src="assets/images/hero/stars-4.png" width="89" height="138" alt=""></span>
+          <span class="doodle doodle--turn" style="--x:145.18; --y:59.20; --w:35.19"><img src="assets/images/hero/stars-4.png" width="89" height="138" alt=""></span>
+          <span class="doodle" style="--x:82.64; --y:131.70; --w:36.65"><img src="assets/images/hero/line-height.png" width="93" height="95" alt=""></span>
+          <span class="doodle" style="--x:228.51; --y:68.29; --w:31.34"><img src="assets/images/hero/pen-tool.png" width="79" height="76" alt=""></span>
+          <span class="doodle" style="--x:135.24; --y:180.81; --w:13.56"><img src="assets/images/hero/stars-7.png" width="34" height="44" alt=""></span>
+          <span class="doodle" style="--x:317.76; --y:119.79; --w:23.82"><img src="assets/images/hero/stars-5.png" width="60" height="60" alt=""></span>
+          <span class="doodle" style="--x:96.38; --y:211.23; --w:45.63"><img src="assets/images/hero/stars-6.png" width="115" height="94" alt=""></span>
         </div></div></div>
       </div>
     </section>
 
-    <!-- Figma 228:2360 -->
-    <section id="work" class="work container" aria-label="Selected work">
-      <!-- Password-protected: goes to the gate (workshop-locked.html) -->
-      <a data-reveal class="project-card project-card--workshop" href="workshop-locked.html">
-        <div class="project-card__head">
-          <p class="project-card__label">INTERNSHIP PROJECT</p>
-          <h2 class="project-card__title">Internal Communications Planner</h2>
-          <p class="project-card__desc">An AI-powered planning feature connected to Workshop’s communications calendar.</p>
-        </div>
-        <div class="project-card__media">
-          <img class="project-card__logo" src="assets/images/work/workshop-logo.svg" width="160" height="116" alt="Workshop">
-          <div class="project-card__screen">
-            <img src="assets/images/work/workshop-screen.png" width="1138" height="562" alt="Workshop's calendar with the Cici AI planning assistant open">
-          </div>
-        </div>
-      </a>
+    <!-- Star row over the seam (Figma 860:9885): one repeat of the pattern, drifting right in a loop -->
+    <div class="star-row star-row--grow" aria-hidden="true"><i></i><i></i><i></i></div>
 
-      <!-- Password-protected like Workshop (same password): goes to its gate -->
-      <a data-reveal class="project-card project-card--social" href="social-block-locked.html">
-        <div class="project-card__head">
-          <p class="project-card__label">INTERNSHIP PROJECT II</p>
-          <h2 class="project-card__title">Social Block</h2>
-          <p class="project-card__desc">A drag-and-drop block for adding social media links to emails in Workshop’s email editor.</p>
+    <!-- Featured work (Figma 855:11816). From 900px up the left column stays put while the panels scroll:
+         js/main.js copies each project's .fw-item__head into .fw-rail__slides and fades between them.
+         Below 900px each head sits above its panel. Workshop and Social Block go to their password gates. -->
+    <section id="work" class="fw" aria-labelledby="fw-title">
+      <div class="fw-rail">
+        <div class="fw-rail__inner">
+          <h2 class="fw-rail__title" id="fw-title">Featured work</h2>
+          <div class="fw-rail__slides" aria-hidden="true"></div>
         </div>
-        <div class="project-card__media">
-          <div class="project-card__screen">
-            <img src="assets/images/work/social-screen.png" width="530" height="640" alt="Workshop’s Social links drawer with Facebook selected">
+      </div>
+      <div class="fw-list">
+        <a class="fw-item fw-item--workshop" href="workshop-locked.html">
+          <div class="fw-item__head">
+            <p class="fw-item__label">INTERNSHIP PROJECT</p>
+            <h3 class="fw-item__title">Comms Planner</h3>
+            <p class="fw-item__desc">An AI-powered planning feature connected to Workshop’s communications calendar.</p>
           </div>
-          <img class="project-card__logo" src="assets/images/work/workshop-logo.svg" width="160" height="116" alt="Workshop">
-          <img class="project-card__chip" src="assets/images/work/social-chip.png" width="82" height="82" alt="">
-        </div>
-      </a>
-
-      <!-- Whim (whim.html; card built like the others from Whim's sand, logo and two real app screens) -->
-      <a data-reveal class="project-card project-card--whim" href="whim.html">
-        <div class="project-card__head">
-          <p class="project-card__label">APP DESIGN</p>
-          <h2 class="project-card__title">Whim</h2>
-          <p class="project-card__desc">An anti-feed: a small daily stack of long-form content, picked for you.</p>
-        </div>
-        <div class="project-card__media">
-          <img class="project-card__logo" src="assets/images/whim/turtle.png" width="395" height="327" alt="Whim">
-          <div class="project-card__screen">
-            <img src="assets/images/whim/poster-saved.jpg" width="780" height="1688" alt="Whim’s Saved screen with saved pieces in tiles">
-            <img src="assets/images/whim/poster-stack.jpg" width="780" height="1688" alt="Whim’s Today’s stack screen with a card to save or pass">
+          <div class="fw-panel">
+          <img class="fw-panel__logo" src="assets/images/work/workshop-logo.svg" width="160" height="116" alt="">
+          <div class="fw-panel__screens">
+            <img src="assets/images/work/featured/workshop.webp" width="1965" height="850" alt="Workshop’s calendar with the Cici AI planning assistant open">
           </div>
-        </div>
-      </a>
-
-      <!-- Figma 483:7124 -->
-      <a data-reveal class="project-card project-card--bonedry" href="bone-dry.html">
-        <div class="project-card__head">
-          <p class="project-card__label">GAME DESIGN</p>
-          <h2 class="project-card__title">Bone Dry</h2>
-          <p class="project-card__desc">A hand-illustrated game designed for learning.</p>
-        </div>
-        <div class="project-card__media">
-          <div class="project-card__screen">
-            <img src="assets/images/work/bone-dry-screen-1.png" width="1180" height="545" alt="Bone Dry order screen with skeleton customers at the bar">
           </div>
-          <div class="project-card__screen">
-            <img src="assets/images/work/bone-dry-screen-2.png" width="1268" height="562" alt="Bone Dry bar screen with a row of hand-drawn bottles">
+        </a>
+        <a class="fw-item fw-item--social" href="social-block-locked.html">
+          <div class="fw-item__head">
+            <p class="fw-item__label">INTERNSHIP PROJECT II</p>
+            <h3 class="fw-item__title">Social Block</h3>
+            <p class="fw-item__desc">A drag-and-drop block for adding social links to emails in Workshop’s email editor.</p>
           </div>
-          <img class="project-card__logo" src="assets/images/work/bone-dry-logo.svg" width="256" height="180" alt="Bone Dry">
-        </div>
-      </a>
-      <a data-reveal class="project-card project-card--luna" href="luna.html">
-        <div class="project-card__head">
-          <p class="project-card__label">APP, WEBSITE, &amp; PRODUCT DESIGN</p>
-          <h2 class="project-card__title">Luna Phase Headphones Launch</h2>
-          <p class="project-card__desc">A product launch ecosystem.</p>
-        </div>
-        <div class="project-card__media">
-          <div class="project-card__screen">
-            <img src="assets/images/work/luna-phone-1.png" width="303" height="560" alt="Luna app device screen showing connected earbuds">
-            <img src="assets/images/work/luna-phone-2.png" width="304" height="560" alt="Luna app sleep stats screen with an 86% sleep score">
-            <img src="assets/images/work/luna-phone-3.png" width="303" height="560" alt="Luna app tonight's plan screen">
+          <div class="fw-panel">
+          <img class="fw-panel__logo" src="assets/images/work/workshop-logo.svg" width="160" height="116" alt="">
+          <img class="fw-panel__chip" src="assets/images/work/social-chip.png" width="82" height="82" alt="">
+          <div class="fw-panel__screens">
+            <img src="assets/images/work/featured/social-block.webp" width="972" height="1171" alt="Workshop’s Social links drawer with Facebook selected">
           </div>
-          <img class="project-card__logo" src="assets/images/work/luna-logo.svg" width="198" height="81" alt="Luna">
-        </div>
-      </a>
-
-      <a data-reveal class="project-card project-card--drop" href="drop.html">
-        <div class="project-card__head">
-          <p class="project-card__label">DASHBOARD DESIGN</p>
-          <h2 class="project-card__title">Drop Drone Delivery</h2>
-          <p class="project-card__desc">A desktop dashboard designed for the operations manager of a delivery drone fleet.</p>
-        </div>
-        <div class="project-card__media">
-          <div class="project-card__screen">
-            <img src="assets/images/work/drop-screen.png" width="1177" height="558" alt="Drop admin dashboard with a delivery map and drone status table">
           </div>
-          <img class="project-card__logo" src="assets/images/work/drop-logo.svg" width="233" height="100" alt="Drop">
-        </div>
-      </a>
-
+        </a>
+        <a class="fw-item fw-item--whim" href="whim.html">
+          <div class="fw-item__head">
+            <p class="fw-item__label">APP DESIGN</p>
+            <h3 class="fw-item__title">Whim</h3>
+            <p class="fw-item__desc">A feed of long-form content intended to combat doomscrolling.</p>
+          </div>
+          <div class="fw-panel">
+          <div class="fw-panel__screens">
+            <video data-cover-video muted loop playsinline preload="none" width="440" height="952" poster="assets/images/whim/poster-stack.jpg" aria-label="Whim’s Today’s stack: saving and passing cards"><source src="assets/videos/work/whim-stack.mp4" type="video/mp4"></video>
+            <video data-cover-video muted loop playsinline preload="none" width="440" height="952" poster="assets/images/whim/poster-saved.jpg" aria-label="Whim’s Saved screen, scrolling through saved pieces"><source src="assets/videos/work/whim-saved.mp4" type="video/mp4"></video>
+          </div>
+          </div>
+        </a>
+        <a class="fw-item fw-item--bonedry" href="bone-dry.html">
+          <div class="fw-item__head">
+            <p class="fw-item__label">GAME DESIGN</p>
+            <h3 class="fw-item__title">Bone Dry</h3>
+            <p class="fw-item__desc">A hand-illustrated game designed for learning.</p>
+          </div>
+          <div class="fw-panel">
+          <img class="fw-panel__logo" src="assets/images/work/bone-dry-logo.svg" width="256" height="180" alt="">
+          <div class="fw-panel__screens">
+            <video data-cover-video muted loop playsinline preload="none" width="1264" height="584" poster="assets/images/work/featured/bone-dry-bar.jpg" aria-label="Bone Dry’s bar: a skeleton customer orders a tequila sunrise, comes to life and leaves a tip"><source src="assets/videos/work/bone-dry-bar.mp4" type="video/mp4"></video>
+            <video data-cover-video muted loop playsinline preload="none" width="1264" height="584" poster="assets/images/work/featured/bone-dry-pour.jpg" aria-label="Bone Dry’s shelf: picking bottles and pouring them into a measured glass"><source src="assets/videos/work/bone-dry-pour.mp4" type="video/mp4"></video>
+          </div>
+          </div>
+        </a>
+        <a class="fw-item fw-item--luna" href="luna.html">
+          <div class="fw-item__head">
+            <p class="fw-item__label">LAUNCH ECOSYSTEM DESIGN</p>
+            <h3 class="fw-item__title">Headphones Launch</h3>
+            <p class="fw-item__desc">A product launch ecosystem for a product launch.</p>
+          </div>
+          <div class="fw-panel">
+          <img class="fw-panel__logo" src="assets/images/work/luna-logo.svg" width="198" height="81" alt="">
+          <div class="fw-panel__screens">
+            <video data-cover-video muted loop playsinline preload="none" width="440" height="828" poster="assets/images/work/featured/luna-buds.jpg" aria-label="Luna app device screen: scrolling, noise cancellation and night mode"><source src="assets/videos/work/luna-buds.mp4" type="video/mp4"></video>
+            <video data-cover-video muted loop playsinline preload="none" width="440" height="828" poster="assets/images/work/featured/luna-stats.jpg" aria-label="Luna app sleep stats: an 86% sleep score, then the night’s charts"><source src="assets/videos/work/luna-stats.mp4" type="video/mp4"></video>
+            <video data-cover-video muted loop playsinline preload="none" width="440" height="828" poster="assets/images/work/featured/luna-plan.jpg" aria-label="Luna app tonight’s plan: scrolling to the soundtrack"><source src="assets/videos/work/luna-plan.mp4" type="video/mp4"></video>
+          </div>
+          </div>
+        </a>
+        <a class="fw-item fw-item--drop" href="drop.html">
+          <div class="fw-item__head">
+            <p class="fw-item__label">DASHBOARD DESIGN</p>
+            <h3 class="fw-item__title">Drop Drone Delivery</h3>
+            <p class="fw-item__desc">A desktop dashboard designed for the operations manager of a delivery drone fleet.</p>
+          </div>
+          <div class="fw-panel">
+          <img class="fw-panel__logo" src="assets/images/work/drop-logo.svg" width="233" height="100" alt="">
+          <div class="fw-panel__screens">
+            <img src="assets/images/work/featured/drop.webp" width="1765" height="837" alt="Drop admin dashboard with a delivery map and drone status table">
+          </div>
+          </div>
+        </a>
+      </div>
     </section>
   </main>
   <!-- Figma 395:13582 + 395:13608/13610: contact line, then the road with the car, then the nav row -->
@@ -233,6 +234,7 @@
           <img src="assets/images/logo-sm.svg" width="35" height="26.8086" alt="">
         </a>
         <nav class="site-footer__nav" aria-label="Footer">
+          <a href="#work">Work</a>
           <a href="about.html">About</a>
           <a href="mailto:sicilymanganaro@gmail.com">Contact</a>
         </nav>

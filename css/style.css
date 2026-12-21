@@ -36,6 +36,10 @@ a { color: inherit; text-decoration: none; }
   width: min(var(--content-width), 100% - 2 * var(--gutter));
   margin-inline: auto;
 }
+/* Header nav runs wider than the content column (Figma 834:9796: 1226 wide, x 110 at 1440) on every page */
+@media (min-width: 768px) {
+  .site-header { --content-width: 1226px; --gutter: clamp(16px, 7.4vw, 107px); }
+}
 
 /* ---------- Header (Figma 165:1687) ---------- */
 .site-header {
@@ -44,11 +48,11 @@ a { color: inherit; text-decoration: none; }
   justify-content: space-between;
   height: 96px;
 }
-.site-header__left { display: flex; align-items: center; gap: 32px; }
+.site-header__left { display: flex; align-items: center; gap: 42px; }
 .site-header__logo { flex: none; }
 .site-header__logo img { width: 35px; height: 26.81px; } /* SM monogram (Figma 395:13564) */
 
-.site-nav { display: flex; gap: 32px; }
+.site-nav { display: flex; gap: 36px; text-transform: uppercase; }
 .site-nav a {
   color: var(--ink);
   font-size: 14px;
@@ -59,7 +63,6 @@ a { color: inherit; text-decoration: none; }
 /* Text links bolden on hover (DM Mono is monospaced, so nothing shifts) */
 .site-nav a:hover, .site-nav a:focus-visible,
 .site-footer__nav a:hover, .site-footer__nav a:focus-visible,
-.hero__cta:hover, .hero__cta:focus-visible,
 .back-link:hover, .back-link:focus-visible { font-weight: 500; }
 .site-nav a[aria-current="page"], .site-footer__nav a[aria-current="page"] { font-weight: 500; } /* the page you're on (About, Figma 631:8730) */
 
@@ -87,73 +90,78 @@ a { color: inherit; text-decoration: none; }
   height: 11.5px;
   margin: -0.75px;
 }
+/* In the header, Resume is plain text with a thin arrow (Figma 855:11832); it bolds on hover like the nav links */
+.site-header .pill-button { border: 0; background: none; color: var(--ink); }
+.site-header .pill-button:hover, .site-header .pill-button:focus-visible { font-weight: 500; }
+.site-header .pill-button__arrow { width: 11px; height: 11px; margin: -0.5px; }
 
-/* ---------- Hero (Figma 165:1686) ---------- */
+/* ---------- Hero (Figma 855:11816) ---------- */
 .hero {
+  --content-width: 1226px; --gutter: clamp(16px, 7.4vw, 107px); /* lines up with the header */
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  padding-top: 43px;     /* art group top 139 − header 96 */
-  padding-bottom: 219px; /* art bottom 742 → work section top 961 */
+  align-items: stretch;
+  /* The hero gives way so the first project always shows ~40px at the bottom of the window:
+     --h is its height (up to 824), and the drawing shrinks to fit shorter windows. */
+  --h: clamp(524px, 100svh - 136px, 824px);
+  --art: min(523.6px, 36.4vw, (var(--h) - 71px) * 0.826);
+  padding-top: 14.7px; /* art box top 110.7 − header 96 */
+  padding-bottom: clamp(56px, var(--h) - 14.7px - var(--art) * 1.2107, 175px);
 }
-
-.hero__text { padding-top: 200px; width: 501px; } /* heading top 339 − 139 */
-
-.hero__title {
-  margin: 0;
-  font-family: var(--font-sans);
-  font-weight: 600;
-  font-size: 72px;
-  line-height: 40px;
-  letter-spacing: -1.44px;
-  font-variation-settings: "opsz" 14;
+.hero__text { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; padding: calc(var(--art) * 0.342) 24px calc(var(--art) * 0.129) 0; } /* at full size: heading 290, level with her head; note 633–677 */
+.hero__title { margin: 0; font-family: var(--font-sans); font-weight: 500; font-size: 32px; line-height: 38px; letter-spacing: -0.64px; font-variation-settings: "opsz" 14; }
+.hero__title .line { display: block; }
+/* The heading starts gray and fills in letter by letter (--ci = letter index, set in js/main.js) */
+@media (prefers-reduced-motion: no-preference) {
+  .js .hero__title { color: #d4d4d4; }
+  .hero__title .char { animation: ink-in 250ms linear calc(var(--enter-offset, 0ms) + 700ms + var(--ci) * 26ms) both; }
 }
-
-.hero__intro {
-  width: 400px; /* Figma's text box */
-  max-width: 100%;
-  margin: 52px 0 0;
-  font-family: var(--font-sans);
-  font-size: 14px;  /* fits the intro in 4 lines at 400px */
-  line-height: 24px;
-  letter-spacing: -0.28px;
-  font-variation-settings: "opsz" 14;
+@keyframes ink-in { from { color: #d4d4d4; } to { color: var(--ink); } }
+.hero__note { display: flex; align-items: center; gap: 20px; width: fit-content; margin-top: 32px; color: var(--accent); font-weight: 300; font-size: 14px; line-height: 22px; letter-spacing: -0.28px; }
+.hero__note:hover, .hero__note:focus-visible { font-weight: 400; }
+.hero__note img { flex: none; margin: 0 -4.6px; } /* the shaft, not the arrowhead, sits on the left edge */
+.hero__note .line { display: block; }
+/* The arrow bobs down and back */
+@media (prefers-reduced-motion: no-preference) {
+  .hero__note img { animation: note-bob 1.6s ease-in-out infinite; }
 }
+@keyframes note-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 7px; } }
 
-.hero__cta {
-  display: flex;
-  width: fit-content;
-  align-items: center;
-  gap: 12px;
-  margin-top: 41px; /* CTA top 568 − paragraph end 527 */
-  color: var(--accent);
-  font-size: 18px;
-  line-height: 29px;
+/* Star row (Figma 860:9885): sits half over the hero, half over Featured work, takes no space of its own.
+   The tile is one 352-wide repeat; moving by exactly one tile loops with no jump. --s shrinks it on small screens. */
+.star-row { --s: 1; --tile: calc(352px * var(--s)); --row: calc(44px * var(--s)); position: relative; z-index: 1; height: var(--row); margin: calc(var(--row) / -2) 0; overflow: hidden; pointer-events: none; }
+/* Three layers, each holding every third mark, so neighbors bob out of step */
+.star-row i { position: absolute; inset: 0 0 0 calc(var(--tile) * -1); background: url("../assets/images/hero/star-row-1.png") 0 0 / var(--tile) var(--row) repeat-x; }
+.star-row i:nth-child(2) { background-image: url("../assets/images/hero/star-row-2.png"); --bt: 2.9s; --bd: -1.1s; }
+.star-row i:nth-child(3) { background-image: url("../assets/images/hero/star-row-3.png"); --bt: 2.1s; --bd: -0.6s; }
+@media (max-width: 899px) { .star-row { --s: 0.65; } }
+@media (max-width: 767px) { .star-row { --s: 0.55; } }
+@media (prefers-reduced-motion: no-preference) {
+  .star-row i { animation: star-row 15s linear infinite, star-bob var(--bt, 2.5s) ease-in-out var(--bd, 0s) infinite; }
 }
-.hero__cta-icon { flex: none; width: 36px; height: 36px; }
-.hero__cta > * { opacity: var(--scroll-fade, 1); } /* set by js/main.js while scrolling */
-/* Same fill hover as the Resume pill: circle fills, arrow turns white */
-.hero__cta-icon rect { fill: transparent; transition: fill 0.2s ease; }
-.hero__cta-icon path { transition: fill 0.2s ease; }
-.hero__cta:hover .hero__cta-icon rect,
-.hero__cta:focus-visible .hero__cta-icon rect { fill: var(--accent); }
-.hero__cta:hover .hero__cta-icon path,
-.hero__cta:focus-visible .hero__cta-icon path { fill: var(--bg); }
-.k-64 { letter-spacing: 0.64px; }
-.k-48 { letter-spacing: 0.48px; }
+@keyframes star-row { to { transform: translateX(var(--tile)); } }
+@keyframes star-bob { 0%, 100% { translate: 0 calc(var(--s) * 3.5px); } 50% { translate: 0 calc(var(--s) * -3.5px); } }
+/* Trial: with .star-row--grow the row stops drifting and grows left to right as you scroll (--grow 0…1, set in
+   js/main.js). Remove the class in index.html to get the drifting loop back. */
+@property --grow { syntax: "<number>"; inherits: true; initial-value: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .js .star-row--grow { transition: --grow 350ms ease-out;
+    --edge: calc(var(--grow) * (100% + 60px)); -webkit-mask: linear-gradient(90deg, #000 calc(var(--edge) - 60px), transparent var(--edge)); mask: linear-gradient(90deg, #000 calc(var(--edge) - 60px), transparent var(--edge)); }
+  .star-row--grow i { left: 0; animation: star-bob var(--bt, 2.5s) ease-in-out var(--bd, 0s) infinite; }
+}
 
 /* Illustration: all pieces share the original 531×643 group space (percentages), so the
-   group can render at Figma's current 498px width without moving anything relative. */
+   group can render at Figma's current width without moving anything relative. */
 .hero__art {
   --art-w: 531;
   --art-h: 642.91;
   position: relative;
   flex: none;
-  width: 498px; /* Figma 200:1866: 733 → 1231, flush with the content edge */
-  max-width: 100%;
+  align-self: flex-start;
+  width: var(--art);   /* 523.6 in the frame, x 786 */
+  margin-right: 1.9%;
   aspect-ratio: 531 / 642.91;
 }
-.hero__break { display: none; } /* phones only */
 .hero__desk {
   position: absolute;
   left: 0;
@@ -174,6 +182,8 @@ a { color: inherit; text-decoration: none; }
 .doodle img { width: 100%; }
 .doodle--stars-1 img { transform: rotate(-12deg); }
 .doodle--stars-2 img { transform: rotate(12.45deg); }
+.doodle--flip :is(img, .doodle__tint) { transform: scaleX(-1); }
+.doodle--turn :is(img, .doodle__tint) { transform: rotate(-167.7deg); }
 .doodle--bubble-1 img { transform: rotate(12deg) scaleX(-1); } /* Figma flip, then rotate */
 
 /* Bob — js/main.js adds .is-ambient (one bob, random doodle at a time) when idle and
@@ -195,6 +205,8 @@ a { color: inherit; text-decoration: none; }
    the mouse); each doodle only wiggles in place and turns accent blue on hover. */
 .hero__figure { position: absolute; left: 0; top: calc(153.63 / var(--art-h) * 100%); width: 100%; aspect-ratio: 1062 / 979; }
 .hero__figure img { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Light blue laid under the lid's lines (Figma 855:11800) */
+.hero__figure .hero__laptop-tint { inset: auto; left: 40.78%; top: 29.91%; width: 37.72%; height: auto; mix-blend-mode: multiply; }
 .hero__body, .hero__body span { position: absolute; inset: 0; transform-origin: 50.85% 45.45%; } /* desk line by the laptop (540, 445) */
 .hero__eyes-shut { visibility: hidden; }
 .hero__art.is-blinking .hero__eyes-open { visibility: hidden; }
@@ -238,199 +250,129 @@ a { color: inherit; text-decoration: none; }
 .outline-button:hover,
 .outline-button:focus-visible { background: var(--accent); color: var(--bg); }
 
-/* ---------- Work cards (Figma 228:2360) ---------- */
-.work {
-  scroll-margin-top: 48px; /* breathing room above the first card when TAKE A LOOK lands */
-  display: flex;
-  flex-direction: column;
-  gap: 87px;             /* card tops 532 apart, cards 445 tall */
-  padding-bottom: 165px; /* last card bottom → "Let’s stay in touch!" (Figma 200:1841: 3734 → 3899) */
-}
-.project-card {
-  display: flex;
-  flex-direction: column;
-  gap: 21px;
-  container-type: inline-size;
-  /* 1 Figma px inside the 1023-wide card, so the art scales with the column */
-  --px: calc(100cqw / 1023);
-}
-.project-card__head {
-  position: relative;
-  max-width: 623px;
-  padding-top: 16px; /* text 16px below the rule */
-}
-/* the rule stays 501px even where the text runs wider */
-.project-card__head::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: min(501px, 100%);
-  height: 1.5px;
-  border-radius: 1px;
-  background: #d9d9d9;
-}
-.project-card__label {
-  margin: 0;
-  color: var(--accent);
-  font-size: 13px;
-  line-height: 40px;
-  letter-spacing: 0.26px;
-}
-.project-card__title {
-  margin: 0;
-  font-family: var(--font-sans);
-  font-weight: 500;
-  font-size: 24px;
-  line-height: 40px;
-  letter-spacing: -0.48px;
-  font-variation-settings: "opsz" 14;
-}
-.project-card__desc {
-  margin: 0;
-  color: #72757a;
-  font-family: var(--font-sans);
-  font-size: 16px;
-  line-height: 40px;
-  letter-spacing: -0.32px;
-  font-variation-settings: "opsz" 14;
-}
-.project-card__media {
-  position: relative;
-  aspect-ratio: 1023 / 328;
-  overflow: hidden;
-  border-radius: 12px;
-}
-.project-card__media > * { position: absolute; }
-.project-card__logo { height: auto; }
+/* ---------- Featured work (Figma 855:11816; px are the 1440 frame's) ----------
+   Left: "Featured work" and the current project's text stay put (sticky) until the last panel has gone by.
+   Right: full-bleed panels, stacked with no gaps, running to the window's right edge. */
+.fw { display: grid; margin-bottom: 165px; background: #fff;
+  --edge: max(var(--fw-gutter), (100% - 1226px) / 2); --fw-gutter: clamp(16px, 7.4vw, 107px); /* same left edge as the header */
+  --rail: clamp(230px, 20.14vw, 290px);
+  grid-template-columns: calc(var(--edge) + var(--rail)) minmax(0, 1fr); }
+.fw-rail__inner { position: sticky; top: 0; width: var(--rail); margin-left: auto; padding: 116px 36px 40px 0; } /* the heading clears the 96px header when it slides back in */
+.fw-rail__title { margin: 0; max-width: 212px; color: #232e42; font-family: var(--font-sans); font-weight: 600; font-size: 48px; line-height: 47px; letter-spacing: -0.96px; font-variation-settings: "opsz" 14; }
+.fw-rail__slides { display: grid; margin-top: 84px; }
+.fw-slide { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity 0.2s ease, visibility 0s 0.2s; }
+.fw-slide.is-on { opacity: 1; visibility: visible; transition: opacity 0.4s ease 0.15s, visibility 0s 0.15s; } /* the old text leaves first, so two never overlap */
+.fw-item { display: block; }
+.fw-item__label { margin: 0; color: var(--accent); font-size: 13px; line-height: 40px; letter-spacing: 0.26px; }
+.fw-item__title { margin: 5px 0 0; color: var(--ink); font-family: var(--font-sans); font-weight: 500; font-size: 24px; line-height: 29px; letter-spacing: -0.48px; font-variation-settings: "opsz" 14; }
+.fw-item__desc { margin: 20px 0 0; color: #72757a; font-family: var(--font-sans); font-size: 16px; line-height: 29px; letter-spacing: -0.32px; font-variation-settings: "opsz" 14; }
 
-/* Hover pulse: the screens grow a little and hold while the image (not the text) is hovered */
-.project-card__screen {
-  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.3, 1);
-}
-.project-card__media:hover .project-card__screen,
-.project-card:focus-visible .project-card__screen { transform: scale(1.04); }
+.fw-item { container-type: inline-size; --px: calc(100cqw / 1043); } /* 1 Figma px inside the 1043-wide panel */
+.fw-panel { position: relative; overflow: hidden; aspect-ratio: 1043 / 576; }
+.fw-panel__logo, .fw-panel__chip, .fw-panel__screens > * { position: absolute; left: calc(var(--x) * var(--px)); top: calc(var(--y) * var(--px)); width: calc(var(--w) * var(--px)); max-width: none; height: auto; }
+.fw-panel__screens { position: absolute; inset: 0; transform-origin: 50% 100%; transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.3, 1); }
+.fw-panel:hover .fw-panel__screens, .fw-item:focus-visible .fw-panel__screens { transform: scale(1.03); } /* grows from the bottom edge, so cut-off screens never lift */
+.fw-item:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+@media (prefers-reduced-motion: reduce) { .fw-panel__screens, .fw-slide, .fw-slide.is-on { transition: none; } }
 
-/* Positions are Figma px within each 1023×328 card. Screen PNGs are cropped at the
-   card's bottom edge, so their rounded corners + shadows are added here. */
-.project-card--workshop .project-card__media { background: linear-gradient(#f7f8ff, #f6ebff); }
-.project-card--workshop .project-card__logo {
-  left: calc(105.5 * var(--px)); top: calc(95 * var(--px)); width: calc(160 * var(--px));
-}
-.project-card--workshop .project-card__screen {
-  left: calc(388.5 * var(--px)); top: calc(47 * var(--px)); width: calc(569.25 * var(--px));
-  border-radius: calc(8 * var(--px)) calc(8 * var(--px)) 0 0;
-  overflow: hidden;
-  box-shadow: 0 3px 18px rgba(0, 0, 0, 0.25);
-}
-.project-card--workshop .project-card__screen img { width: 100%; }
+.fw-item--workshop .fw-panel { aspect-ratio: 1043 / 623; background: linear-gradient(#f6ebff, #f7f8ff); }
+.fw-item--workshop .fw-panel__logo { --x: 454; --y: 93; --w: 153.3; }
+.fw-item--workshop .fw-panel__screens img { --x: 134; --y: 283; --w: 786; border-radius: calc(12 * var(--px)) calc(12 * var(--px)) 0 0; box-shadow: 0 3px 18px rgba(0, 0, 0, 0.25); }
 
-/* Social Block (Figma 595:22182): the drawer runs off the bottom; the W with the Social block button on it */
-.project-card--social .project-card__media { background: linear-gradient(#f7fcff, #caddff); }
-.project-card--social .project-card__head { max-width: 680px; } /* one line, as in Figma (DM Sans sets a little wider) */
-.project-card--social .project-card__screen {
-  left: calc(144.5 * var(--px)); top: calc(35 * var(--px)); width: calc(291.5 * var(--px));
-  border-radius: calc(8 * var(--px)) calc(8 * var(--px)) 0 0; overflow: hidden;
-  box-shadow: 0 3px 18px rgba(37, 46, 64, 0.18);
-}
-.project-card--social .project-card__screen img { width: 100%; }
-.project-card--social .project-card__logo { left: calc(648 * var(--px)); top: calc(106 * var(--px)); width: calc(160 * var(--px)); }
-.project-card--social .project-card__chip {
-  left: calc(767 * var(--px)); top: calc(174 * var(--px)); width: calc(86 * var(--px)); height: auto;
-  border-radius: calc(4 * var(--px)); box-shadow: 0 2px 8px rgba(37, 46, 64, 0.15);
-}
+.fw-item--social .fw-panel { aspect-ratio: 1043 / 579; background: linear-gradient(#caddff, #f7fcff); }
+.fw-item--social .fw-panel__logo { --x: 134; --y: 255; --w: 159.5; }
+.fw-item--social .fw-panel__chip { --x: 253; --y: 323; --w: 86; border-radius: calc(4 * var(--px)); box-shadow: 0 2px 8px rgba(37, 46, 64, 0.15); }
+.fw-item--social .fw-panel__screens img { --x: 525; --y: 113; --w: 389.2; border-radius: calc(8 * var(--px)) calc(8 * var(--px)) 0 0; box-shadow: 0 3px 18px rgba(37, 46, 64, 0.18); }
 
-.project-card--luna .project-card__media { background: linear-gradient(#17294a 14.423%, #111); }
-.project-card--luna .project-card__screen {
-  left: calc(76.5 * var(--px)); top: calc(48 * var(--px)); width: calc(514.87 * var(--px));
-  height: calc(280 * var(--px));
-}
-.project-card--luna .project-card__screen img {
-  position: absolute;
-  top: 0;
-  border-radius: calc(14.1 * var(--px)) calc(14.1 * var(--px)) 0 0;
-  box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.25);
-}
-.project-card--luna .project-card__screen img:nth-child(1) { left: 0; width: calc(151.34 * var(--px)); }
-.project-card--luna .project-card__screen img:nth-child(2) { left: calc(181.36 * var(--px)); width: calc(151.94 * var(--px)); }
-.project-card--luna .project-card__screen img:nth-child(3) { left: calc(363.32 * var(--px)); width: calc(151.55 * var(--px)); }
-.project-card--luna .project-card__logo {
-  left: calc(715.5 * var(--px)); top: calc(119 * var(--px)); width: calc(198 * var(--px));
-}
+/* Whim isn't in the frame yet: same recipe as Workshop and Luna, from Whim's own logo, sand and app clips */
+.fw-item--whim .fw-panel { background: linear-gradient(#f1e6d6, #fbf7f1); }
+.fw-item--whim .fw-panel__screens > * { --y: 72; --w: 272; border-radius: calc(32 * var(--px)) calc(32 * var(--px)) 0 0; box-shadow: 0 6px 22px rgba(61, 51, 41, 0.18); }
+.fw-item--whim .fw-panel__screens > :nth-child(1) { --x: 229.5; }
+.fw-item--whim .fw-panel__screens > :nth-child(2) { --x: 541.5; }
 
-.project-card--drop .project-card__media { background: linear-gradient(#686868, #000); }
-.project-card--drop .project-card__screen {
-  left: calc(388.5 * var(--px)); top: calc(49 * var(--px)); width: calc(588.36 * var(--px));
-  border-radius: calc(12.37 * var(--px)) calc(12.37 * var(--px)) 0 0;
-  overflow: hidden;
-  box-shadow: 0 -6px 17.5px rgba(0, 0, 0, 0.25);
-}
-.project-card--drop .project-card__screen img { width: 100%; }
-.project-card--drop .project-card__logo {
-  left: calc(69.59 * var(--px)); top: calc(111 * var(--px)); width: calc(233 * var(--px));
-}
+.fw-item--bonedry .fw-panel { background: linear-gradient(#302e55, #040318); }
+.fw-item--bonedry .fw-panel__logo { --x: 689.8; --y: 250; --w: 249.1; }
+.fw-item--bonedry .fw-panel__screens video { border-radius: calc(12.8 * var(--px)); box-shadow: 0 5px 5px rgba(0, 0, 0, 0.25); }
+.fw-item--bonedry .fw-panel__screens video:nth-child(1) { --x: 124; --y: 96; --w: 447; }
+.fw-item--bonedry .fw-panel__screens video:nth-child(2) { --x: 124; --y: 330.3; --w: 447; }
 
-.project-card--bonedry .project-card__media { background: linear-gradient(#302f56, #040318); } /* sampled from Figma 483:7499 */
-.project-card--bonedry .project-card__screen { overflow: hidden; }
-.project-card--bonedry .project-card__screen img { width: 100%; }
-.project-card--bonedry .project-card__screen:nth-child(1) {
-  left: calc(38.5 * var(--px)); top: calc(48 * var(--px)); width: calc(393.285 * var(--px));
-  border-radius: calc(10.83 * var(--px));
-  box-shadow: 0 4.46px 4.46px rgba(0, 0, 0, 0.25);
-}
-.project-card--bonedry .project-card__screen:nth-child(2) {
-  left: calc(147.76 * var(--px)); top: calc(140.54 * var(--px)); width: calc(422.238 * var(--px));
-  border-radius: calc(12.73 * var(--px)) calc(12.73 * var(--px)) 0 0;
-  box-shadow: 0 4.24px 2.12px rgba(0, 0, 0, 0.25);
-}
-.project-card--bonedry .project-card__logo {
-  left: calc(674.5 * var(--px)); top: calc(83 * var(--px)); width: calc(256 * var(--px));
-}
+.fw-item--luna .fw-panel { aspect-ratio: 1043 / 567; background: linear-gradient(#17294a 14.423%, #111); }
+.fw-item--luna .fw-panel__logo { --x: 411; --y: 66; --w: 239.4; }
+.fw-item--luna .fw-panel__screens video { --y: 222; border-radius: calc(17.2 * var(--px)) calc(17.2 * var(--px)) 0 0; } /* higher than the frame so the controls show in the clips; no shadow (Sicily) */
+.fw-item--luna .fw-panel__screens video:nth-child(1) { --x: 200.5; --w: 184.45; }
+.fw-item--luna .fw-panel__screens video:nth-child(2) { --x: 421.5; --w: 185.2; }
+.fw-item--luna .fw-panel__screens video:nth-child(3) { --x: 643.3; --w: 184.7; }
 
-/* Bull Stock (Figma 717:8596): two phones running off the bottom, the home screen in front */
-.project-card--bull .project-card__media { background: linear-gradient(#3f557e, #16020f); }
-.project-card--bull .project-card__screen {
-  left: calc(589 * var(--px)); top: calc(27 * var(--px)); width: calc(369 * var(--px)); height: calc(301 * var(--px));
-}
-.project-card--bull .project-card__screen img {
-  position: absolute;
-  border-radius: calc(16 * var(--px)) calc(16 * var(--px)) 0 0;
-  box-shadow: 0 4px 12.6px rgba(0, 0, 0, 0.25);
-}
-.project-card--bull .project-card__screen img:nth-child(1) { left: calc(125 * var(--px)); top: calc(39.5 * var(--px)); width: calc(244 * var(--px)); }
-.project-card--bull .project-card__screen img:nth-child(2) { left: 0; top: 0; width: calc(246 * var(--px)); }
-.project-card--bull .project-card__logo {
-  left: calc(71.5 * var(--px)); top: calc(115 * var(--px)); width: calc(420.5 * var(--px));
-}
+/* Drop is still the old card in the frame: its gradient, logo and dashboard in the new full-bleed format */
+.fw-item--drop .fw-panel { background: linear-gradient(#686868, #000); }
+.fw-item--drop .fw-panel__logo { --x: 421.5; --y: 66; --w: 200; }
+.fw-item--drop .fw-panel__screens img { --x: 134; --y: 205; --w: 786; border-radius: calc(16.5 * var(--px)) calc(16.5 * var(--px)) 0 0; box-shadow: 0 -6px 17.5px rgba(0, 0, 0, 0.25); }
 
+/* Over a panel the mouse becomes a VIEW circle in that project's color (Figma 864:10150…10157; js/main.js moves it).
+   Whim (its green) and Drop (its lime) have no circle in the frame. */
+.fw-item--workshop { --view: #837696; }
+.fw-item--social { --view: #57719e; }
+.fw-item--whim { --view: #76836b; }
+.fw-item--bonedry { --view: #4d4c7a; }
+.fw-item--luna { --view: #405e94; }
+.fw-item--drop { --view: #ebffae; --view-ink: #1c1c1c; }
+.fw-cursor { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; }
+.fw-cursor span { display: grid; place-items: center; width: 42px; height: 42px; margin: -21px 0 0 -21px; border-radius: 50%; background: var(--view); color: var(--view-ink, #fff); font-family: var(--font-sans); font-size: 12px; line-height: 1; font-variation-settings: "opsz" 14; opacity: 0; transform: scale(0.4); transition: transform 0.2s ease, opacity 0.15s ease, background-color 0.25s ease, color 0.25s ease; }
+.fw-cursor.is-on span { opacity: 1; transform: none; }
+.fw--cursor .fw-panel { cursor: none; }
+@media (prefers-reduced-motion: reduce) { .fw-cursor span { transition: none; } }
 
-/* Whim: sand like the app, the tortoise logo on the left, Saved behind and Today's stack in front running off the bottom */
-.project-card--whim .project-card__media { background: linear-gradient(var(--bg), #faf5ef); }
-.project-card--whim .project-card__logo { left: calc(170 * var(--px)); top: calc(73 * var(--px)); width: calc(220 * var(--px)); }
-.project-card--whim .project-card__screen { left: calc(560 * var(--px)); top: calc(30 * var(--px)); width: calc(369 * var(--px)); height: calc(298 * var(--px)); }
-.project-card--whim .project-card__screen img {
-  position: absolute; width: calc(220 * var(--px));
-  border-radius: calc(26 * var(--px)) calc(26 * var(--px)) 0 0;
-  box-shadow: 0 6px 22px rgba(61, 51, 41, 0.18);
+@media (min-width: 900px) {
+  .fw-item + .fw-item { margin-top: -1px; } /* panels overlap a hair so no gap shows between them */
+  /* The text shows in the left column; this copy stays for screen readers and is each link's name */
+  .fw-item__head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
-.project-card--whim .project-card__screen img:nth-child(1) { left: calc(149 * var(--px)); top: calc(36 * var(--px)); }
-.project-card--whim .project-card__screen img:nth-child(2) { left: 0; top: 0; }
-
-@media (prefers-reduced-motion: reduce) {
-  .project-card__screen { transition: none; }
+/* Tablets and phones: no side column and no "Featured work" heading (Sicily's call; screen readers still get it). Each project's text sits above its full-width panel */
+@media (max-width: 899px) {
+  .fw { display: block; margin-bottom: 120px; background: none; }
+  .fw-rail { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .fw, .fw-item { --fw-side: max(16px, 7.4vw); }
+  .fw-rail__slides { display: none; }
+  .fw-item__head { padding: 56px var(--fw-side) 32px; }
+  .fw-item:first-child .fw-item__head { padding-top: 52px; } /* clears the star row */
+}
+@media (max-width: 767px) {
+  .fw { margin-bottom: 96px; }
+  .fw, .fw-item { --fw-side: max(20px, 13.141vw); } /* the phone grid's content edge */
+  .fw-item__head { padding-bottom: 28px; }
+  .fw-item:not(:first-child) .fw-item__head { padding-top: 44px; }
+  .fw-item__desc { margin-top: 8px; font-size: 15px; line-height: 23px; }
+  /* Panels are cards inside the page margins (full width was too big, Sicily); 1 --px = 1px of a 287-wide panel */
+  .fw-item { padding-inline: var(--fw-side); }
+  .fw-item .fw-item__head { padding-inline: 0; }
+  .fw-item { --px: calc(100cqw / 287); }
+  .fw-item .fw-panel { aspect-ratio: 287 / 260; border-radius: 12px; }
+  .fw-item--workshop .fw-panel__logo { --x: 103.5; --y: 28; --w: 80; }
+  .fw-item--workshop .fw-panel__screens img { --x: 30; --y: 110; --w: 446; }
+  .fw-item--social .fw-panel__logo { --x: 87; --y: 24; --w: 80; }
+  .fw-item--social .fw-panel__chip { --x: 148; --y: 56; --w: 44; }
+  .fw-item--social .fw-panel__screens img { --x: 41; --y: 116; --w: 205; }
+  .fw-item--whim .fw-panel__screens > * { --y: 40; --w: 122; border-radius: calc(14 * var(--px)) calc(14 * var(--px)) 0 0; }
+  .fw-item--whim .fw-panel__screens > :nth-child(1) { --x: 15.5; }
+  .fw-item--whim .fw-panel__screens > :nth-child(2) { --x: 149.5; }
+  .fw-item--bonedry .fw-panel__logo { --x: 99.5; --y: 16; --w: 88; }
+  .fw-item--bonedry .fw-panel__screens video { border-radius: calc(7 * var(--px)); }
+  .fw-item--bonedry .fw-panel__screens video:nth-child(1) { --x: 59.5; --y: 88; --w: 168; }
+  .fw-item--bonedry .fw-panel__screens video:nth-child(2) { --x: 59.5; --y: 172; --w: 168; }
+  .fw-item--luna .fw-panel__logo { --x: 88.5; --y: 26; --w: 110; }
+  .fw-item--luna .fw-panel__screens video { --y: 90; border-radius: calc(11 * var(--px)) calc(11 * var(--px)) 0 0; }
+  .fw-item--luna .fw-panel__screens video:nth-child(1) { --x: -57; --w: 124; }
+  .fw-item--luna .fw-panel__screens video:nth-child(2) { --x: 81.5; --w: 124; }
+  .fw-item--luna .fw-panel__screens video:nth-child(3) { --x: 220; --w: 124; }
+  .fw-item--drop .fw-panel__logo { --x: 88.5; --y: 28; --w: 110; }
+  .fw-item--drop .fw-panel__screens img { --x: 30; --y: 96; --w: 432; border-radius: calc(9 * var(--px)) calc(9 * var(--px)) 0 0; }
 }
 
 /* ---------- Page-load entrance ---------- */
-/* Title letters are split into .char spans by js/main.js; hide the title until then
-   so the unsplit text never flashes. */
-.js .hero__title:not(.is-split) { visibility: hidden; }
-.hero__title .word { display: inline-block; white-space: nowrap; }
-.hero__title .char { display: inline-block; }
-
 @media (prefers-reduced-motion: no-preference) {
   .site-header,
-  .hero__intro,
-  .hero__cta,
+  .hero__title,
+  .hero__note,
   .hero__desk,
   .hero__figure {
     animation: fade-up 700ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
@@ -438,8 +380,8 @@ a { color: inherit; text-decoration: none; }
   /* --enter-offset holds the entrance while a dark → light background fade plays */
   .site-header { animation-delay: var(--enter-offset, 0ms); }
   .hero__desk, .hero__figure { animation-delay: calc(var(--enter-offset, 0ms) + 350ms); }
-  .hero__intro { animation-delay: calc(var(--enter-offset, 0ms) + 650ms); }
-  .hero__cta   { animation-delay: calc(var(--enter-offset, 0ms) + 850ms); }
+  .hero__title { animation-delay: calc(var(--enter-offset, 0ms) + 150ms); }
+  .hero__note { animation-delay: calc(var(--enter-offset, 0ms) + 650ms); }
 
   /* Doodles fade in one by one after the desk (--i set per doodle in js/main.js).
      Animating the img keeps the wrapper free for the hover bob. */
@@ -448,11 +390,6 @@ a { color: inherit; text-decoration: none; }
     animation-delay: calc(var(--enter-offset, 0ms) + 800ms + var(--i, 0) * 70ms);
   }
 
-  /* Letter wave: rise from below, overshoot slightly, settle (--ci = letter index) */
-  .hero__title .char {
-    animation: letter-wave 700ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
-    animation-delay: calc(var(--enter-offset, 0ms) + 150ms + var(--ci) * 45ms);
-  }
 }
 @keyframes fade-up {
   from { opacity: 0; transform: translateY(12px); }
@@ -462,20 +399,13 @@ a { color: inherit; text-decoration: none; }
   from { opacity: 0; }
   to   { opacity: 1; }
 }
-@keyframes letter-wave {
-  0%   { opacity: 0; transform: translateY(0.35em); }
-  55%  { opacity: 1; transform: translateY(-0.12em); }
-  100% { opacity: 1; transform: translateY(0); }
-}
-
 /* ---------- Narrow screens (no Figma frame yet — stacked layout) ---------- */
 @media (max-width: 900px) {
-  .hero { align-items: center; gap: 32px; padding-top: 48px; padding-bottom: 96px; } /* tablets: text and drawing side by side, scaled down */
-  .hero__text { padding-top: 0; width: auto; flex: 1 1 0; min-width: 0; }
-  .hero__title { font-size: clamp(48px, 7.4vw, 64px); line-height: 1.05; }
-  .work { gap: 64px; padding-bottom: 120px; }
-  .hero__cta { margin-top: 48px; }
-  .hero__art { width: 46%; }
+  .hero { padding-bottom: 80px; } /* tablets: text and drawing side by side, scaled down */
+  .hero__text { padding-top: 8vw; padding-bottom: 0; }
+  .hero__title { font-size: 28px; line-height: 34px; text-wrap: balance; }
+  .hero__title .line { display: inline; }
+  .hero__art { width: 50%; margin-right: 0; }
 }
 @media (max-width: 560px) {
   .site-header { gap: 12px; }
@@ -483,9 +413,6 @@ a { color: inherit; text-decoration: none; }
   .site-header__logo img { width: 30px; height: auto; }
   .site-nav a { font-size: 13px; }
   .pill-button { gap: 8px; padding: 5px 12px; }
-  .hero__title { font-size: 52px; line-height: 1; }
-  .hero__intro { margin-top: 32px; }
-  .hero__cta { margin-top: 40px; }
 }
 /* Phones (layout from Figma 300:8611, 390 wide): wide side margins, the drawing small and
    left-aligned above the intro, and tall card images with the logo on top and the screen below */
@@ -495,49 +422,14 @@ a { color: inherit; text-decoration: none; }
     margin-inline: 0;
     padding-inline: max(20px, 13.141vw); /* Figma 300:8611 grid: 8 columns, 20 gutter, no margin → content runs from column 2 to column 7 (51.25 each side at 390) */
   }
-  /* Hero (Figma 300:8611): drawing, title, intro and TAKE A LOOK all start 51 from the left */
-  .hero { flex-direction: column; align-items: flex-start; gap: 43px; padding-top: 110px; padding-bottom: 89px; } /* drawing top 169, title 496; card 892 */
-  .hero__art { order: -1; align-self: flex-start; width: 234px; }
-  .hero__text { align-self: stretch; width: auto; flex: none; }
-  .hero__title { font-size: 42px; line-height: 40px; }
-  .hero__intro { margin-top: 26px; font-size: 16px; line-height: 24px; } /* 574 (the title box runs 12px taller than its 40px line) */
-  .hero__break { display: block; height: 24px; } /* the frame's blank line before "Looking for…" */
-  .hero__cta { margin-top: 38px; } /* 780 */
-  .work { gap: 64px; padding-bottom: 96px; }
-  .project-card__title { line-height: 32px; }
-  .project-card__desc { margin-top: 6px; font-size: 15px; line-height: 23px; }
+  /* Hero: drawing, heading and note all start at the content's left edge */
+  .hero { flex-direction: column; align-items: flex-start; gap: 28px; padding-top: 36px; padding-bottom: 72px; }
+  .hero__art { order: -1; width: 234px; margin: 0; }
+  .hero__text { flex: none; padding: 0; }
+  .hero__title { font-size: 28px; line-height: 34px; }
+  .hero__note { margin-top: 24px; align-items: flex-start; gap: 16px; }
+  .hero__note .line { display: inline; }
 
-  /* Card images: 287 wide (Figma 300:8611), shortened to 360 tall so they don't fill the screen;
-     1 --px = 1px of that 287-wide frame */
-  .project-card { --px: calc(100cqw / 287); }
-  .project-card__media { aspect-ratio: 287 / 360; }
-  .m-ok .project-card .project-card__logo { left: 50%; translate: -50% 0; }
-  .m-ok .project-card--workshop .project-card__logo { top: calc(40 * var(--px)); width: calc(100 * var(--px)); }
-  .m-ok .project-card--workshop .project-card__screen { left: calc(36 * var(--px)); top: calc(153 * var(--px)); width: calc(420 * var(--px)); border-radius: calc(6 * var(--px)) calc(6 * var(--px)) 0 0; }
-  .m-ok .project-card--luna .project-card__logo { top: calc(48 * var(--px)); width: calc(120 * var(--px)); }
-  .m-ok .project-card--luna .project-card__screen { left: calc(36 * var(--px)); top: calc(140 * var(--px)); width: calc(405 * var(--px)); height: calc(220 * var(--px)); }
-  .m-ok .project-card--luna .project-card__screen img { border-radius: calc(11 * var(--px)) calc(11 * var(--px)) 0 0; }
-  .m-ok .project-card--luna .project-card__screen img:nth-child(1) { left: 0; width: calc(119 * var(--px)); }
-  .m-ok .project-card--luna .project-card__screen img:nth-child(2) { left: calc(142.6 * var(--px)); width: calc(119.4 * var(--px)); }
-  .m-ok .project-card--luna .project-card__screen img:nth-child(3) { left: calc(285.6 * var(--px)); width: calc(119.1 * var(--px)); }
-  .m-ok .project-card--bonedry .project-card__logo { top: calc(30 * var(--px)); width: calc(120 * var(--px)); }
-  .m-ok .project-card--bonedry .project-card__screen:nth-child(1) { left: calc(36 * var(--px)); top: calc(135 * var(--px)); width: calc(270 * var(--px)); border-radius: calc(8 * var(--px)); }
-  .m-ok .project-card--bonedry .project-card__screen:nth-child(2) { left: calc(70 * var(--px)); top: calc(227 * var(--px)); width: calc(300 * var(--px)); border-radius: calc(9 * var(--px)) calc(9 * var(--px)) 0 0; }
-  .m-ok .project-card--social .project-card__logo { top: calc(40 * var(--px)); width: calc(100 * var(--px)); translate: -60% 0; }
-  .m-ok .project-card--social .project-card__chip { left: calc(158 * var(--px)); top: calc(83 * var(--px)); width: calc(54 * var(--px)); }
-  .m-ok .project-card--social .project-card__screen { left: calc(18.5 * var(--px)); top: calc(160 * var(--px)); width: calc(250 * var(--px)); } /* centered in the 287-wide card */
-  .m-ok .project-card--drop .project-card__logo { top: calc(50 * var(--px)); width: calc(130 * var(--px)); }
-  .m-ok .project-card--drop .project-card__screen { left: calc(36 * var(--px)); top: calc(161 * var(--px)); width: calc(420 * var(--px)); border-radius: calc(9 * var(--px)) calc(9 * var(--px)) 0 0; }
-  .m-ok .project-card--whim .project-card__logo { top: calc(22 * var(--px)); width: calc(84 * var(--px)); }
-  .m-ok .project-card--whim .project-card__screen { left: calc(36 * var(--px)); top: calc(150 * var(--px)); width: calc(250 * var(--px)); height: calc(210 * var(--px)); }
-  .m-ok .project-card--whim .project-card__screen img { width: calc(150 * var(--px)); }
-  .m-ok .project-card--whim .project-card__screen img:nth-child(1) { left: calc(100 * var(--px)); top: calc(24 * var(--px)); }
-  .m-ok .project-card--bull .project-card__logo { top: calc(55 * var(--px)); width: calc(200 * var(--px)); }
-  /* Screens sized so both reach the card's bottom edge (the PNGs end where the Figma card does) and run off the right like the other cards */
-  .m-ok .project-card--bull .project-card__screen { left: calc(36 * var(--px)); top: calc(128 * var(--px)); width: calc(285 * var(--px)); height: calc(232 * var(--px)); }
-  .m-ok .project-card--bull .project-card__screen img { top: auto; bottom: 0; border-radius: calc(11 * var(--px)) calc(11 * var(--px)) 0 0; }
-  .m-ok .project-card--bull .project-card__screen img:nth-child(1) { left: calc(96.5 * var(--px)); width: calc(188.5 * var(--px)); }
-  .m-ok .project-card--bull .project-card__screen img:nth-child(2) { left: 0; width: calc(190 * var(--px)); }
 
   /* Footer lines up with the content margins */
   .m-ok .site-footer { width: auto; margin-inline: max(20px, 13.141vw); }
@@ -605,13 +497,9 @@ a { color: inherit; text-decoration: none; }
 }
 .page-dark .back-link { color: #94a9d3; }
 .back-link__icon { flex: none; width: 36px; height: 36px; transform: rotate(90deg); }
-/* Same fill hover as the other outline buttons */
-.back-link__icon rect { fill: transparent; transition: fill 0.2s ease; }
-.back-link__icon path { transition: fill 0.2s ease; }
-.back-link:hover .back-link__icon rect,
-.back-link:focus-visible .back-link__icon rect { fill: currentColor; }
-.back-link:hover .back-link__icon path,
-.back-link:focus-visible .back-link__icon path { fill: var(--bg); }
+/* Just the arrow, no circle (Sicily); the margins trim the space the circle took, so the arrow starts at the column edge */
+.back-link__icon { margin: 0 -9px; }
+.back-link__icon rect { display: none; }
 
 .case__intro { width: 469px; max-width: 100%; margin-top: 91px; } /* title top 225 */
 .case__title {
@@ -827,10 +715,10 @@ a { color: inherit; text-decoration: none; }
   justify-content: space-between;
   height: 94.5px; /* 96 incl. the rule */
 }
-.site-footer__left { display: flex; align-items: center; gap: 32px; }
+.site-footer__left { display: flex; align-items: center; gap: 42px; } /* spacing and capitals match the header nav */
 .site-footer__logo { flex: none; }
 .site-footer__logo img { width: 35px; height: 26.81px; }
-.site-footer__nav { display: flex; gap: 32px; }
+.site-footer__nav { display: flex; gap: 36px; text-transform: uppercase; }
 .site-footer__nav a { color: var(--ink); font-size: 14px; line-height: 1.45; letter-spacing: -0.07px; }
 .site-footer__social img { width: 24px; height: 24px; }
 .site-footer__social svg { display: block; width: 24px; height: 24px; }
@@ -847,7 +735,7 @@ a { color: inherit; text-decoration: none; }
 .page-dark .site-footer__social:focus-visible { color: var(--accent); }
 
 @media (max-width: 560px) {
-  .site-footer__left, .site-footer__nav { gap: 16px; }
+  .site-footer__left, .site-footer__nav { gap: 14px; }
   .site-footer__logo img { width: 30px; height: auto; }
   .site-footer__nav a { font-size: 13px; }
 }
@@ -2009,6 +1897,12 @@ a { color: inherit; text-decoration: none; }
 .more__arrow svg rect, .more__arrow svg path { transition: fill 0.2s ease; }
 .more__arrow:hover svg rect, .more__arrow:focus-visible svg rect { fill: currentColor; }
 .more__arrow:hover svg path, .more__arrow:focus-visible svg path { fill: var(--bg); }
+/* At the end of the project pages the circles are filled and turn to an outline on hover (Whim's crit notes keep the outline) */
+.more .more__arrow svg rect { fill: currentColor; }
+.more .more__arrow svg path { fill: var(--bg); }
+.more--dark .more__arrow svg path { fill: #12111d; }
+.more .more__arrow:hover svg rect, .more .more__arrow:focus-visible svg rect { fill: transparent; }
+.more .more__arrow:hover svg path, .more .more__arrow:focus-visible svg path { fill: currentColor; }
 .more__arrow.is-hidden { opacity: 0; visibility: hidden; } /* nothing more on that side */
 .more__back { display: flex; justify-content: center; margin-top: 41px; } /* BACK TO WORK under the tiles */
 .more--dark .back-link, .bs .more .back-link { color: #94a9d3; }
@@ -2016,7 +1910,6 @@ a { color: inherit; text-decoration: none; }
 /* Dark pages (Luna, Drop) and Bone Dry's dark footer band */
 .page-dark .more__title, .more--dark .more__title { color: #ebebeb; }
 .page-dark .more__arrow, .more--dark .more__arrow { color: #94a9d3; }
-.more--dark .more__arrow:hover svg path, .more--dark .more__arrow:focus-visible svg path { fill: #12111d; }
 /* Pages whose main ends with the carousel keep a normal gap to the footer */
 .case:has(> .more) { padding-bottom: 0; } /* the carousel's own bottom padding takes over */
 
