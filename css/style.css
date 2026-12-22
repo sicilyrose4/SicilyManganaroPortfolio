@@ -1111,7 +1111,6 @@ a { color: inherit; text-decoration: none; }
 .cq-ps { display: grid; gap: 88px; }
 .cq-ps__row { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
 .cq-ps__big { color: #ebebeb; font-size: 28px; font-weight: 500; line-height: 38px; letter-spacing: -0.56px; }
-.cq-ps__big em { color: #d5f8a0; font-style: normal; font-weight: 600; }
 .cq .cq-ps__big + .cq-body { margin-top: 20px; }
 .cq-ps__clip { overflow: hidden; border-radius: 16px; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1); }
 
