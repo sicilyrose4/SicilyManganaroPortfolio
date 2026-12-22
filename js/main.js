@@ -322,6 +322,46 @@ if (arts.length) {
   });
 })();
 
+// Clique: headings and statements drift in word by word; each [data-seq] group plays its pieces in order
+// (its value is the gap in ms). Arrows and before/after images draw left to right.
+(() => {
+  const cq = document.querySelector('.cq');
+  if (!cq || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+  const once = (el, fn, threshold) => {
+    const o = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { o.disconnect(); fn(); } }, { threshold });
+    o.observe(el);
+  };
+  cq.querySelectorAll('.cq-h2, [data-words]').forEach((h) => {
+    h.removeAttribute('data-reveal');
+    const text = h.textContent.trim();
+    h.innerHTML = `<span class="visually-hidden">${text}</span>` + text.split(/\s+/).map((w, i) => `<span class="lv-word" aria-hidden="true" style="--i:${i}">${w}</span>`).join(' ');
+    h.classList.add('lv-words');
+    once(h, () => h.classList.add('is-in'), 0.5);
+  });
+  cq.querySelectorAll('[data-seq]').forEach((g) => {
+    const gap = +g.dataset.seq || 160;
+    const items = [...g.children];
+    items.forEach((el, i) => {
+      el.classList.add(el.matches('.cq-arrow, .cq-wipe') ? 'lv-draw' : 'lv-rise');
+      el.style.setProperty('--d', `${i * gap}ms`);
+    });
+    // Browsers don't lazy-load an image while a clip-path hides it, so fetch each group's images well
+    // before it's reached, and start its motion only once they can be drawn (or after 2.5s at most).
+    const pics = [...g.querySelectorAll('img')];
+    const near = new IntersectionObserver((es) => {
+      if (!es.some((e) => e.isIntersecting)) return;
+      near.disconnect();
+      pics.forEach((im) => { im.loading = 'eager'; });
+    }, { rootMargin: '1500px 0px' });
+    near.observe(g);
+    once(g, () => {
+      pics.forEach((im) => { im.loading = 'eager'; });
+      const ready = Promise.all(pics.map((im) => im.decode().catch(() => {})));
+      Promise.race([ready, new Promise((r) => setTimeout(r, 2500))]).then(() => items.forEach((el) => el.classList.add('is-in')));
+    }, 0.15);
+  });
+})();
+
 // Home covers: short product clips (Luna, Whim) play only while their card is on screen.
 // With reduced motion they stay on their poster frame.
 (() => {

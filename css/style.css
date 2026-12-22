@@ -284,6 +284,13 @@ a { color: inherit; text-decoration: none; }
 .fw-item--social .fw-panel__chip { --x: 253; --y: 323; --w: 86; border-radius: calc(4 * var(--px)); box-shadow: 0 2px 8px rgba(37, 46, 64, 0.15); }
 .fw-item--social .fw-panel__screens img { --x: 525; --y: 113; --w: 389.2; border-radius: calc(8 * var(--px)) calc(8 * var(--px)) 0 0; box-shadow: 0 3px 18px rgba(37, 46, 64, 0.18); }
 
+/* Clique: background is the first slide of its presentation (that layer exported on its own) */
+.fw-item--clique .fw-panel { background: #20201d url("../assets/images/work/featured/clique-bg.webp") 50% 100% / cover; }
+.fw-item--clique .fw-panel__screens video { border-radius: calc(30 * var(--px)); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.16), 0 10px 40px rgb(0 0 0 / 0.35); }
+.fw-item--clique .fw-panel__screens video:nth-child(1) { --x: 138; --y: 158; --w: 226; }
+.fw-item--clique .fw-panel__screens video:nth-child(2) { --x: 391.5; --y: 60; --w: 260; }
+.fw-item--clique .fw-panel__screens video:nth-child(3) { --x: 679; --y: 158; --w: 226; }
+
 /* Whim isn't in the frame yet: same recipe as Workshop and Luna, from Whim's own logo, sand and app clips */
 .fw-item--whim .fw-panel { background: linear-gradient(#f1e6d6, #fbf7f1); }
 .fw-item--whim .fw-panel__screens > * { --y: 72; --w: 272; border-radius: calc(32 * var(--px)) calc(32 * var(--px)) 0 0; box-shadow: 0 6px 22px rgba(61, 51, 41, 0.18); }
@@ -312,6 +319,7 @@ a { color: inherit; text-decoration: none; }
    Whim (its green) and Drop (the gray of its background, a step lighter so it shows; Sicily's call) have no color in the frame. */
 .fw-item--workshop { --view: #837696; }
 .fw-item--social { --view: #57719e; }
+.fw-item--clique { --view: #6f8a4a; }
 .fw-item--whim { --view: #76836b; }
 .fw-item--bonedry { --view: #4d4c7a; }
 .fw-item--luna { --view: #405e94; }
@@ -356,6 +364,10 @@ a { color: inherit; text-decoration: none; }
   .fw-item--social .fw-panel__logo { --x: 87; --y: 24; --w: 80; }
   .fw-item--social .fw-panel__chip { --x: 148; --y: 56; --w: 44; }
   .fw-item--social .fw-panel__screens img { --x: 41; --y: 116; --w: 205; }
+  .fw-item--clique .fw-panel__screens video { border-radius: calc(15 * var(--px)); }
+  .fw-item--clique .fw-panel__screens video:nth-child(1) { --x: -57; --y: 66; --w: 116; }
+  .fw-item--clique .fw-panel__screens video:nth-child(2) { --x: 78.5; --y: 30; --w: 130; }
+  .fw-item--clique .fw-panel__screens video:nth-child(3) { --x: 228; --y: 66; --w: 116; }
   .fw-item--whim .fw-panel__screens > * { --y: 40; --w: 122; border-radius: calc(14 * var(--px)) calc(14 * var(--px)) 0 0; }
   .fw-item--whim .fw-panel__screens > :nth-child(1) { --x: 15.5; }
   .fw-item--whim .fw-panel__screens > :nth-child(2) { --x: 149.5; }
@@ -1021,6 +1033,166 @@ a { color: inherit; text-decoration: none; }
   .dp .dp-intro__logo { display: none; } /* stacked under the text it looked odd (Sicily): tablets and phones go straight from the intro to the hero */
   .dp .dp-concept__drone, .dp .dp-user__card { width: min(400px, 100%); }
   .dp-hovers { flex-wrap: wrap; }
+}
+
+/* ---------- Clique case study (Figma draft zkuNUAAyXII1YwaqHDpEad, 2:11) ---------- */
+/* Drop's format on #121212 with Clique's lime. Phone screens are clips of the real app ([data-cover-video]);
+   [data-seq] groups play their pieces in order (js/main.js). */
+.page-clique { --bg: #121212; }
+.cq { padding-top: 98px; color: #b9bcb4; font-family: var(--font-sans); font-variation-settings: "opsz" 14; }
+.cq :where(h1, h2, h3, h4, p, ol, dl, dd, blockquote) { margin: 0; padding: 0; }
+.cq img, .cq video { display: block; width: 100%; height: auto; }
+.cq .back-link { color: #b9bcb4; }
+.cq-intro { max-width: 462px; margin-top: 56px; }
+.cq-title { color: #ebebeb; font-size: 28px; font-weight: 500; line-height: 40px; letter-spacing: -0.56px; }
+.cq-body { font-size: 15px; line-height: 24px; }
+.cq-hl { color: #d5f8a0; font-weight: 600; }
+.cq .cq-summary { margin-top: 18px; }
+.cq-meta { display: flex; flex-wrap: wrap; color: #d5f8a0; font-size: 12px; font-weight: 500; line-height: 18px; letter-spacing: 0.08em; }
+.cq .cq-meta { margin-top: 18px; }
+.cq-meta span + span::before { content: "·"; margin: 0 0.75em; }
+.cq-h2 { text-wrap: balance; color: #ebebeb; font-size: 42px; font-weight: 600; line-height: 48px; letter-spacing: -0.84px; }
+.cq-h3 { color: #ebebeb; font-size: 28px; font-weight: 500; line-height: 37px; letter-spacing: -0.56px; }
+.cq-h4 { color: #ebebeb; font-size: 18px; font-weight: 600; line-height: 26px; }
+.cq-label { color: #d5f8a0; font-size: 12px; font-weight: 500; line-height: 18px; letter-spacing: 0.08em; }
+.cq .cq-label + * { margin-top: 12px; }
+.cq .cq-h4 + .cq-body { margin-top: 6px; }
+.cq .cq-lead { max-width: 580px; margin-top: 24px; }
+.cq .cq-h3 + .cq-lead { margin-top: 12px; }
+.cq .cq-big { max-width: 800px; color: #ebebeb; font-size: 32px; font-weight: 600; line-height: 44px; }
+.cq .cq-gap { margin-top: 96px; }
+.cq .cq-gap-s { margin-top: 56px; }
+.cq-sec { margin-top: 112px; }
+.cq-rule { margin: 112px 0 0; border: 0; border-top: 1px solid #2c2d29; }
+.cq-band { margin-top: 112px; padding: 88px 0; background: #1a1b18; }
+.cq-two { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; }
+.cq-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 56px; }
+.cq-h3 + .cq-three { margin-top: 24px; }
+.cq-cta { display: inline-block; margin-top: 28px; padding: 10px 20px; border-radius: 999px; background: #d5f8a0; color: #121212; font-size: 14px; font-weight: 600; line-height: 20px; text-decoration: none; transition: background 200ms; }
+.cq-cta:hover, .cq-cta:focus-visible { background: #ebebeb; }
+.cq-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 56px; }
+.cq-stats > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding-top: 20px; border-top: 1px solid #2c2d29; }
+.cq-stats dd { color: #d5f8a0; font-size: 56px; font-weight: 600; line-height: 60px; letter-spacing: -1.12px; }
+.cq-stats dt { margin-top: 6px; font-size: 15px; line-height: 24px; }
+/* the question from the presentation, in big type */
+.cq-ask { padding: 24px 0 40px; color: #ebebeb; font-size: 52px; font-weight: 600; line-height: 60px; letter-spacing: -1.04px; text-wrap: balance; }
+.cq .cq-ask p + p { margin-top: 28px; color: #d5f8a0; }
+.cq-concept { display: grid; grid-template-columns: 1fr 440px; gap: 56px 72px; align-items: center; }
+.cq-dial { mix-blend-mode: lighten; } /* the dial alone: these two hide the edge of the video so it floats on the page */
+.cq-dial video { clip-path: circle(49.4%); }
+.cq-steps { margin: 40px 0 0; padding: 0; list-style: none; }
+.cq-steps li { padding: 18px 0; border-top: 1px solid #2c2d29; }
+.cq .cq-protos { margin-top: 56px; }
+.cq-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.cq .cq-protos .cq-duo { margin-top: 24px; }
+.cq .cq-duo img { aspect-ratio: 218 / 463; object-fit: cover; object-position: top; border-radius: 20px; }
+.cq-finds { margin-top: 72px; }
+.cq-finds > div { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; padding: 32px 0; border-top: 1px solid #2c2d29; }
+.cq .cq-finds .cq-inset { max-height: 140px; margin: 0; }
+/* My role: its own row under the hero, everything left aligned under the label */
+.cq-role { max-width: 580px; margin-top: 88px; }
+.cq .cq-role .cq-body { margin-top: 12px; }
+/* Problem and solution: big statement with the key phrase in lime (as on the title slides) beside a clip */
+.cq-ps { display: grid; gap: 88px; }
+.cq-ps__row { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+.cq-ps__big { color: #ebebeb; font-size: 28px; font-weight: 500; line-height: 38px; letter-spacing: -0.56px; }
+.cq-ps__big em { color: #d5f8a0; font-style: normal; font-weight: 600; }
+.cq .cq-ps__big + .cq-body { margin-top: 20px; }
+.cq-ps__clip { overflow: hidden; border-radius: 16px; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1); }
+
+/* a phone screen: just the app, corners rounded */
+.cq-phone { overflow: hidden; border-radius: 12.4% / 5.7%; background: #121212; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14); }
+/* Hero: three recordings of the app on the title slide's gradient */
+.cq-hero { display: flex; justify-content: center; align-items: flex-start; gap: 5%; height: 720px; margin-top: 56px; padding: 44px 40px 0; overflow: hidden; border-radius: 16px;
+  background: radial-gradient(90% 60% at 22% 108%, #8fae66 0%, transparent 70%), radial-gradient(80% 60% at 88% 108%, #3f7f9b 0%, transparent 70%), #1e1f1b; }
+.cq-hero .cq-phone { flex: none; }
+.cq-hero__main { width: 290px; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18), 0 24px 60px rgb(0 0 0 / 0.45); }
+.cq-hero__side { width: 256px; margin-top: 132px; }
+.cq-phones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 56px; margin-top: 56px; }
+.cq-phones .cq-phone { margin-bottom: 24px; }
+.cq-quotes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 56px; }
+.cq blockquote { padding: 28px; border-radius: 12px; background: #1e1f1b; color: #ebebeb; font-size: 18px; font-weight: 500; line-height: 28px; }
+.cq-sketches { display: flex; gap: 24px; margin-top: 56px; }
+.cq .cq-sketches img { width: auto; min-width: 0; border-radius: 12px; }
+.cq .cq-sketches img:first-child { flex: 610 1 0; }
+.cq .cq-sketches img:last-child { flex: 388 1 0; }
+.cq-risks { margin-top: 48px; }
+.cq-risks > div { display: grid; grid-template-columns: 340px 1fr; gap: 32px; padding: 18px 0; border-top: 1px solid #2c2d29; }
+.cq-risks dt { color: #ebebeb; font-size: 18px; font-weight: 600; line-height: 26px; }
+.cq-risks dd { font-size: 15px; line-height: 26px; }
+.cq-shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 56px; }
+.cq .cq-shots img { height: 100%; object-fit: cover; border-radius: 12px; }
+.cq .cq-shots:not(.cq-photos) img { height: 463px; width: auto; max-width: 100%; margin: 0 auto; object-fit: contain; }
+.cq .cq-inset { width: auto; max-width: 100%; max-height: 179px; margin-top: 24px; border-radius: 8px; }
+/* the four early versions drift slowly past */
+.cq-collage { aspect-ratio: 1022 / 444; margin-top: 56px; overflow: hidden; border-radius: 12px; }
+.cq .cq-collage img { width: 135%; max-width: none; }
+.cq-merge { display: grid; grid-template-columns: 1fr 1fr; gap: 64px 72px; margin-top: 56px; }
+.cq-merge__row { display: grid; grid-template-columns: 140px 48px 1fr; align-items: center; gap: 24px; }
+.cq-merge__row > img { border-radius: 16px; }
+.cq-arrow { width: 100%; color: #ebebeb; }
+.cq-merge__to { overflow: hidden; border-radius: 12px; }
+.cq-merge__to.is-round { border-radius: 50%; }
+.cq-flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; margin-top: 56px; list-style: none; }
+.cq-changes { display: grid; grid-template-columns: 1fr 1fr; gap: 64px 56px; margin-top: 40px; }
+.cq-ba { display: grid; grid-template-columns: 1fr 1fr; gap: 5%; }
+.cq .cq-ba { margin: 18px 0 10px; }
+.cq-try { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+.cq-link { display: inline-block; margin-top: 28px; color: #d5f8a0; font-family: "DM Mono", monospace; font-size: 14px; text-underline-offset: 4px; }
+.cq-try__app { width: 340px; height: 697px; margin: 0 auto; border-radius: 40px; }
+.cq-try__app iframe { display: block; width: 402px; height: 825px; border: 0; transform: scale(0.8458); transform-origin: 0 0; } /* full phone width, scaled to 340, so the app's clock fits */
+.cq .more { padding-top: 160px; }
+@media (prefers-reduced-motion: no-preference) {
+  .cq .cq-collage img { animation: cq-drift 36s ease-in-out infinite alternate; }
+  .js .cq .cq-wipe.lv-draw { transition: clip-path 1100ms cubic-bezier(0.25, 0.5, 0.3, 1) var(--d); } /* before, then after */
+}
+@keyframes cq-drift-x { to { transform: translateX(-56%); } }
+@keyframes cq-drift { to { transform: translate(-25.9%, -22%); } }
+@media (max-width: 1000px) {
+  .cq-hero { height: 600px; gap: 4%; padding: 36px 24px 0; }
+  .cq-hero__main { width: 240px; } .cq-hero__side { width: 200px; margin-top: 110px; }
+  .cq-phones { gap: 28px; }
+  .cq-merge { grid-template-columns: 1fr; max-width: 520px; }
+  .cq-concept { grid-template-columns: 1fr 1fr; gap: 40px; }
+}
+@media (max-width: 767px) {
+  .m-ok main.cq { overflow-x: clip; }
+  .cq-h2 { font-size: 32px; line-height: 38px; }
+  .cq .cq-big { font-size: 24px; line-height: 33px; }
+  .cq-h3 { font-size: 24px; line-height: 32px; }
+  .cq .cq-gap { margin-top: 72px; }
+  .cq-sec, .cq-rule, .cq-band { margin-top: 80px; }
+  .cq-band { padding: 72px 0; }
+  .cq-two, .cq-three, .cq-quotes, .cq-changes, .cq-try { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .cq-changes { gap: 56px; }
+  .cq-ps__row { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .cq-role { margin-top: 64px; }
+  .cq-ps { gap: 72px; }
+  .cq-ps__big { font-size: 24px; line-height: 33px; }
+  .cq-stats { gap: 12px; margin-top: 40px; }
+  .cq-stats dd { font-size: 36px; line-height: 42px; }
+  .cq-stats dt { font-size: 13px; line-height: 19px; }
+  .cq-concept, .cq-finds > div { grid-template-columns: minmax(0, 1fr); }
+  .cq-ask { padding: 0 0 8px; font-size: 34px; line-height: 40px; }
+  .cq-finds > div { gap: 24px; }
+  .cq-phones { grid-template-columns: minmax(0, 1fr); gap: 56px; }
+  .cq-phones .cq-phone { max-width: 240px; }
+  .cq-hero { height: auto; padding: 32px 0; }
+  .cq-hero__side { display: none; } /* phones: just the ring */
+  .cq-hero .cq-hero__main { width: 76%; }
+  .cq-sketches { flex-direction: column; }
+  .cq .cq-sketches img { flex: none !important; width: 100%; }
+  .cq-risks > div { grid-template-columns: 1fr; gap: 4px; }
+  .cq-shots { grid-template-columns: 1fr 1fr; gap: 16px; }
+  .cq .cq-shots:not(.cq-photos) img { height: auto; width: 100%; aspect-ratio: 214 / 463; object-fit: cover; object-position: top; }
+  .cq-merge__row { grid-template-columns: 100px 28px 1fr; gap: 14px; }
+  .cq-merge__row > img { border-radius: 12px; }
+  /* the five-step flow scrolls sideways to the screen edge */
+  .cq-flow { margin-right: calc(-1 * max(20px, 13.141vw)); overflow-x: auto; scrollbar-width: none; }
+  .cq-flow { grid-template-columns: repeat(5, 170px); gap: 16px; padding-right: 20px; }
+  .cq-collage { aspect-ratio: 1; }
+  .cq .cq-collage img { width: auto; max-width: none; height: 100%; animation-name: cq-drift-x; }
+  .cq-try__app { display: none; } /* on a phone the link opens the real thing */
 }
 
 /* ---------- Home footer with the road (Figma 395:13582, 395:13608/13610, 395:13615) ---------- */
