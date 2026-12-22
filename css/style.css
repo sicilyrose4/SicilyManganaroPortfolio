@@ -258,7 +258,7 @@ a { color: inherit; text-decoration: none; }
   --rail: clamp(230px, 20.14vw, 290px);
   grid-template-columns: calc(var(--edge) + var(--rail)) minmax(0, 1fr); }
 .fw-rail__inner { position: sticky; top: 0; width: var(--rail); margin-left: auto; padding: 116px 36px 40px 0; } /* the heading clears the 96px header when it slides back in */
-.fw-rail__title { margin: 0; max-width: 212px; color: #232e42; font-family: var(--font-sans); font-weight: 600; font-size: 48px; line-height: 47px; letter-spacing: -0.96px; font-variation-settings: "opsz" 14; }
+.fw-rail__title { margin: 0; color: var(--ink); font-family: var(--font-sans); font-weight: 500; font-size: 32px; line-height: 38px; letter-spacing: -0.64px; font-variation-settings: "opsz" 14; } /* same style as .hero__title (Sicily) */
 .fw-rail__slides { display: grid; margin-top: 84px; }
 .fw-slide { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity 0.2s ease, visibility 0s 0.2s; }
 .fw-slide.is-on { opacity: 1; visibility: visible; transition: opacity 0.4s ease 0.15s, visibility 0s 0.15s; } /* the old text leaves first, so two never overlap */
@@ -308,19 +308,23 @@ a { color: inherit; text-decoration: none; }
 .fw-item--drop .fw-panel__logo { --x: 421.5; --y: 66; --w: 200; }
 .fw-item--drop .fw-panel__screens img { --x: 134; --y: 205; --w: 786; border-radius: calc(16.5 * var(--px)) calc(16.5 * var(--px)) 0 0; box-shadow: 0 -6px 17.5px rgba(0, 0, 0, 0.25); }
 
-/* Over a panel the mouse becomes a VIEW circle in that project's color (Figma 864:10150…10157; js/main.js moves it).
-   Whim (its green) and Drop (its lime) have no circle in the frame. */
+/* Over a panel the mouse becomes VIEW on a loopy scribble in that project's color (colors: Figma 864:10150…10157; js/main.js draws and moves it).
+   Whim (its green) and Drop (the gray of its background, a step lighter so it shows; Sicily's call) have no color in the frame. */
 .fw-item--workshop { --view: #837696; }
 .fw-item--social { --view: #57719e; }
 .fw-item--whim { --view: #76836b; }
 .fw-item--bonedry { --view: #4d4c7a; }
 .fw-item--luna { --view: #405e94; }
-.fw-item--drop { --view: #ebffae; --view-ink: #1c1c1c; }
+.fw-item--drop { --view: #808080; }
 .fw-cursor { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; }
-.fw-cursor span { display: grid; place-items: center; width: 42px; height: 42px; margin: -21px 0 0 -21px; border-radius: 50%; background: var(--view); color: var(--view-ink, #fff); font-family: var(--font-sans); font-size: 12px; line-height: 1; font-variation-settings: "opsz" 14; opacity: 0; transform: scale(0.4); transition: transform 0.2s ease, opacity 0.15s ease, background-color 0.25s ease, color 0.25s ease; }
+.fw-cursor span { position: relative; display: grid; place-items: center; width: 50px; height: 50px; margin: -25px 0 0 -25px; color: #fff; font-family: var(--font-sans); font-weight: 500; font-size: 13px; line-height: 1; font-variation-settings: "opsz" 14; opacity: 0; transform: scale(0.4); transition: transform 0.2s ease, opacity 0.15s ease; }
+/* The loopy scribble behind the word: three takes of one curly line, shown in turn (js/main.js) */
+.fw-cursor svg { position: absolute; z-index: -1; inset: -10px; width: 70px; height: 70px; overflow: visible; fill: none; stroke: var(--view); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.25s ease; }
+.fw-cursor path { visibility: hidden; }
+.fw-cursor path.is-on { visibility: visible; }
 .fw-cursor.is-on span { opacity: 1; transform: none; }
 .fw--cursor .fw-panel { cursor: none; }
-@media (prefers-reduced-motion: reduce) { .fw-cursor span { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .fw-cursor span, .fw-cursor svg { transition: none; } }
 
 @media (min-width: 900px) {
   .fw-item + .fw-item { margin-top: -1px; } /* panels overlap a hair so no gap shows between them */
@@ -2931,6 +2935,7 @@ a { color: inherit; text-decoration: none; }
   position: absolute;
   left: calc(50% + (var(--x) - 511) * 1px); top: calc(var(--y) * 1px);
   width: calc(var(--w) * 1px);
+  scale: 0.65; /* one size control for all of them; each shrinks around its own center (Sicily wanted them smaller) */
   animation: about-float var(--t) ease-in-out infinite;
 }
 .about-doodle img { width: 100%; height: auto; }

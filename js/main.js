@@ -147,7 +147,7 @@ scheduleAmbient(2600 + enterOffset); // after the page-load entrance finishes
   update();
 })();
 
-// Featured work: over a panel the mouse becomes a "VIEW" circle in that project's color (.fw-cursor in style.css).
+// Featured work: over a panel the mouse becomes "VIEW" on a loopy scribble in that project's color (.fw-cursor in style.css).
 // Mouse and trackpad only. Scrolling moves the panels under a still mouse, so the color is rechecked then too.
 (() => {
   const fw = document.querySelector('.fw');
@@ -155,7 +155,52 @@ scheduleAmbient(2600 + enterOffset); // after the page-load entrance finishes
   const dot = document.createElement('div');
   dot.className = 'fw-cursor';
   dot.setAttribute('aria-hidden', 'true');
-  dot.innerHTML = '<span>VIEW</span>';
+  // One curly line going back and forth inside a circle. Three takes with slightly different wobble are shown in
+  // turn while it's over a panel, so it keeps redrawing itself like the footer car.
+  // Each project has its own shape. rx/ry: half width and height; flat: 1 = oval, higher = squarer ends;
+  // taper: wider at the bottom (+) or top (-); tilt in degrees; loops: how many times the line goes round.
+  const SHAPES = {
+    workshop: { rx: 25, ry: 19, flat: 1.32, taper: 0, tilt: -14, loops: 10 },
+    whim: { rx: 25, ry: 20, flat: 1.12, taper: 0.16, tilt: 10, loops: 10 },
+    bonedry: { rx: 30, ry: 15, flat: 1.25, taper: -0.1, tilt: -9, loops: 8 },
+    social: { rx: 23, ry: 21, flat: 1.6, taper: 0, tilt: 7, loops: 11 },
+    luna: { rx: 25, ry: 22, flat: 1.03, taper: 0, tilt: -24, loops: 11 },
+    drop: { rx: 28, ry: 17.5, flat: 1.55, taper: 0, tilt: 6, loops: 9 },
+  };
+  const scribble = (seed, { rx, ry, flat, taper, loops }) => {
+    const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 - 0.5; };
+    const q = [];
+    for (let k = 0; k <= 150; k++) {
+      const t = k / 150, v = 2 * t - 1, u = ry * v, a = t * Math.PI * 2 * loops;
+      const w = rx * Math.sqrt(Math.max(0.1, 1 - (v / flat) ** 2)) * (1 + taper * v);
+      q.push([w * Math.cos(a) + rand() * 1.5, u + 4.5 * Math.sin(a) + rand() * 0.6]);
+    }
+    const at = (k) => q[Math.max(0, Math.min(q.length - 1, k))];
+    let d = `M${q[0].map((v) => v.toFixed(1)).join(' ')}`;
+    for (let k = 0; k < q.length - 1; k++) { // smooth curve through the points
+      const [a, b, c, e] = [at(k - 1), at(k), at(k + 1), at(k + 2)];
+      d += `C${[b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6, c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6, c[0], c[1]].map((v) => v.toFixed(1)).join(' ')}`;
+    }
+    return `<path d="${d}"/>`;
+  };
+  dot.innerHTML = `<span><svg viewBox="-35 -35 70 70"><g></g></svg>VIEW</span>`;
+  const g = dot.querySelector('g');
+  let takes = [];
+  const drawn = {}; // each project's three takes, made the first time they're needed
+  const draw = (name) => {
+    const s = SHAPES[name] || SHAPES.workshop, n = name.length * 7;
+    drawn[name] = drawn[name] || [41, 97, 233].map((seed) => scribble(seed + n, s)).join('');
+    g.innerHTML = drawn[name];
+    g.setAttribute('transform', `rotate(${s.tilt})`);
+    takes = g.querySelectorAll('path');
+    takes[take].classList.add('is-on');
+  };
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let take = 0, timer = 0;
+  const redraw = (on) => {
+    clearInterval(timer);
+    if (on && !still) timer = setInterval(() => { takes[take].classList.remove('is-on'); take = (take + 1) % takes.length; takes[take].classList.add('is-on'); }, 260);
+  };
   document.body.appendChild(dot);
   fw.classList.add('fw--cursor');
   let x = -1, y = -1, item = null, raf = 0;
@@ -163,12 +208,13 @@ scheduleAmbient(2600 + enterOffset); // after the page-load entrance finishes
     const panel = el && el.closest ? el.closest('.fw-panel') : null;
     const next = panel ? panel.closest('.fw-item') : null;
     if (next === item) return;
+    if (!next !== !item) redraw(!!next);
     item = next;
     dot.classList.toggle('is-on', !!item);
     if (!item) return; // keep the last color while it fades out
+    draw((item.className.match(/fw-item--(\w+)/) || [])[1] || 'workshop');
     const cs = getComputedStyle(item);
     dot.style.setProperty('--view', cs.getPropertyValue('--view'));
-    dot.style.setProperty('--view-ink', cs.getPropertyValue('--view-ink') || '#fff');
   };
   addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch') return over(null);
