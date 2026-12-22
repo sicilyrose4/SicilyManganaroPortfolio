@@ -308,7 +308,7 @@ a { color: inherit; text-decoration: none; }
 .fw-item--drop .fw-panel__logo { --x: 421.5; --y: 66; --w: 200; }
 .fw-item--drop .fw-panel__screens img { --x: 134; --y: 205; --w: 786; border-radius: calc(16.5 * var(--px)) calc(16.5 * var(--px)) 0 0; box-shadow: 0 -6px 17.5px rgba(0, 0, 0, 0.25); }
 
-/* Over a panel the mouse becomes VIEW on a loopy scribble in that project's color (colors: Figma 864:10150…10157; js/main.js draws and moves it).
+/* Over a panel the mouse becomes VIEW on a round marker scribble in that project's color (colors: Figma 864:10150…10157; js/main.js draws and moves it).
    Whim (its green) and Drop (the gray of its background, a step lighter so it shows; Sicily's call) have no color in the frame. */
 .fw-item--workshop { --view: #837696; }
 .fw-item--social { --view: #57719e; }
@@ -318,8 +318,8 @@ a { color: inherit; text-decoration: none; }
 .fw-item--drop { --view: #808080; }
 .fw-cursor { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; }
 .fw-cursor span { position: relative; display: grid; place-items: center; width: 50px; height: 50px; margin: -25px 0 0 -25px; color: #fff; font-family: var(--font-sans); font-weight: 500; font-size: 13px; line-height: 1; font-variation-settings: "opsz" 14; opacity: 0; transform: scale(0.4); transition: transform 0.2s ease, opacity 0.15s ease; }
-/* The loopy scribble behind the word: three takes of one curly line, shown in turn (js/main.js) */
-.fw-cursor svg { position: absolute; z-index: -1; inset: -10px; width: 70px; height: 70px; overflow: visible; fill: none; stroke: var(--view); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.25s ease; }
+/* The scribble behind the word: three takes of the same marker strokes, shown in turn (js/main.js) */
+.fw-cursor svg { position: absolute; z-index: -1; inset: -10px; width: 70px; height: 70px; overflow: visible; fill: none; stroke: var(--view); stroke-width: 4.7; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.25s ease; }
 .fw-cursor path { visibility: hidden; }
 .fw-cursor path.is-on { visibility: visible; }
 .fw-cursor.is-on span { opacity: 1; transform: none; }
@@ -873,10 +873,12 @@ a { color: inherit; text-decoration: none; }
   font-family: var(--font-mono);
   font-size: 18px;
   letter-spacing: 0.9px;
-  background: transparent;
   cursor: pointer;
 }
-/* ENTER stays an outline while the field is empty, and takes the filled hover look once typed in */
+/* While the field is empty ENTER is a dim fill with no outline, so it doesn't look like a second input (Sicily);
+   it takes the full accent fill once typed in */
+.lock__submit, .lock__submit:hover { border-color: transparent; background: color-mix(in srgb, var(--accent) 20%, var(--bg)); color: var(--accent); }
+.lock__submit:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .lock__form:has(.lock__input:not(:placeholder-shown)) .lock__submit {
   background: var(--accent);
   color: var(--bg);
