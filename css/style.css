@@ -51,6 +51,26 @@ a { color: inherit; text-decoration: none; }
 .site-header__left { display: flex; align-items: center; gap: 42px; }
 .site-header__logo { flex: none; }
 .site-header__logo img { width: 35px; height: 26.81px; } /* SM monogram (Figma 395:13564) */
+/* Hover: the SM turns into Sicily's snail (logo-snail.svg). js/main.js swaps the img for one inline SVG holding both marks:
+   the S shrinks into the middle of the shell, the shell unwinds around it, the M tucks away, the body and antennae pop out. */
+.sm-snail { display: block; width: 35px; height: 26.81px; overflow: visible; }
+.sm-snail path { transform-box: fill-box; transform-origin: 50% 50%; transition: transform 0.32s cubic-bezier(0.3, 0.7, 0.2, 1), opacity 0.18s ease, fill 0.3s ease; }
+.sm-snail__shell { opacity: 0; transform: rotate(-150deg) scale(0.35); }
+.sm-snail__body { opacity: 0; transform: translateX(6px) scaleX(0.5); }
+.sm-snail .sm-snail__body { transform-origin: 60% 100%; }
+.sm-snail__horn { opacity: 0; transform: scale(0); }
+.sm-snail .sm-snail__horn { transform-origin: 100% 100%; }
+.sm-snail__eye { opacity: 0; }
+@media (hover: hover) {
+  .site-header__logo:is(:hover, :focus-visible) .sm-snail__s { fill: #a5b8d7; opacity: 0; transform: translate(13.4px, 2.4px) scale(0.47); transition: transform 0.34s cubic-bezier(0.4, 0, 0.2, 1), fill 0.3s ease, opacity 0.12s ease 0.26s; }
+  .site-header__logo:is(:hover, :focus-visible) .sm-snail__m { opacity: 0; transform: translateX(-3px) scale(0.5); }
+  .site-header__logo:is(:hover, :focus-visible) .sm-snail__shell { opacity: 1; transform: none; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.12s, opacity 0.18s ease 0.16s; }
+  .site-header__logo:is(:hover, :focus-visible) .sm-snail__body { opacity: 1; transform: none; transition: transform 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) 0.24s, opacity 0.16s ease 0.24s; }
+  .site-header__logo:is(:hover, :focus-visible) .sm-snail__horn { opacity: 1; transform: none; transition: transform 0.36s cubic-bezier(0.3, 1.7, 0.5, 1) 0.46s, opacity 0.1s ease 0.46s; }
+  .site-header__logo:is(:hover, :focus-visible) .sm-snail__horn + .sm-snail__horn { transition-delay: 0.53s; }
+  .site-header__logo:is(:hover, :focus-visible) .sm-snail__eye { opacity: 1; transition: opacity 0.15s ease 0.5s; }
+}
+@media (prefers-reduced-motion: reduce) { .sm-snail path.sm-snail__part { transform: none !important; transition: opacity 0.15s ease !important; } }
 
 .site-nav { display: flex; gap: 36px; text-transform: uppercase; }
 .site-nav a {
@@ -315,8 +335,7 @@ a { color: inherit; text-decoration: none; }
 .fw-item--drop .fw-panel__logo { --x: 421.5; --y: 66; --w: 200; }
 .fw-item--drop .fw-panel__screens img { --x: 134; --y: 205; --w: 786; border-radius: calc(16.5 * var(--px)) calc(16.5 * var(--px)) 0 0; box-shadow: 0 -6px 17.5px rgba(0, 0, 0, 0.25); }
 
-/* Over a panel the mouse becomes VIEW on a round marker scribble in that project's color (colors: Figma 864:10150…10157; js/main.js draws and moves it).
-   Whim (its green) and Drop (the gray of its background, a step lighter so it shows; Sicily's call) have no color in the frame. */
+/* Over a panel the mouse becomes VIEW on a circle in that project's color (colors: Figma 864:10150…10157; js/main.js moves it) */
 .fw-item--workshop { --view: #837696; }
 .fw-item--social { --view: #57719e; }
 .fw-item--clique { --view: #6f8a4a; }
@@ -325,14 +344,10 @@ a { color: inherit; text-decoration: none; }
 .fw-item--luna { --view: #405e94; }
 .fw-item--drop { --view: #808080; }
 .fw-cursor { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; }
-.fw-cursor span { position: relative; display: grid; place-items: center; width: 50px; height: 50px; margin: -25px 0 0 -25px; color: #fff; font-family: var(--font-sans); font-weight: 500; font-size: 13px; line-height: 1; font-variation-settings: "opsz" 14; opacity: 0; transform: scale(0.4); transition: transform 0.2s ease, opacity 0.15s ease; }
-/* The scribble behind the word: three takes of the same marker strokes, shown in turn (js/main.js) */
-.fw-cursor svg { position: absolute; z-index: -1; inset: -10px; width: 70px; height: 70px; overflow: visible; fill: none; stroke: var(--view); stroke-width: 4.7; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.25s ease; }
-.fw-cursor path { visibility: hidden; }
-.fw-cursor path.is-on { visibility: visible; }
+.fw-cursor span { display: grid; place-items: center; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; background: var(--view); color: #fff; font-family: var(--font-sans); font-weight: 500; font-size: 13px; line-height: 1; font-variation-settings: "opsz" 14; opacity: 0; transform: scale(0.4); transition: transform 0.2s ease, opacity 0.15s ease, background-color 0.25s ease; }
 .fw-cursor.is-on span { opacity: 1; transform: none; }
 .fw--cursor .fw-panel { cursor: none; }
-@media (prefers-reduced-motion: reduce) { .fw-cursor span, .fw-cursor svg { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .fw-cursor span { transition: none; } }
 
 @media (min-width: 900px) {
   .fw-item + .fw-item { margin-top: -1px; } /* panels overlap a hair so no gap shows between them */
@@ -426,7 +441,7 @@ a { color: inherit; text-decoration: none; }
 @media (max-width: 560px) {
   .site-header { gap: 12px; }
   .site-header__left, .site-nav { gap: 14px; }
-  .site-header__logo img { width: 30px; height: auto; }
+  .site-header__logo :is(img, .sm-snail) { width: 30px; height: auto; }
   .site-nav a { font-size: 13px; }
   .pill-button { gap: 8px; padding: 5px 12px; }
 }
@@ -2037,6 +2052,10 @@ a { color: inherit; text-decoration: none; }
   .mgate__menu a:nth-child(3) { --n: 2; }
   .mgate__menu { display: flex; flex-direction: column; align-items: center; gap: 55px; padding-top: 160px; font-family: var(--font-mono); font-size: 27.5px; line-height: 1.45; letter-spacing: -0.005em; } /* first link 235 */
   .mgate__menu[hidden] { display: none; }
+  /* Closing: the menu floats over the page while it fades, so the page underneath never shifts (Work scrolls to the right place) */
+  .mgate { position: relative; z-index: 50; }
+  .mgate__menu.is-out { position: absolute; top: 100%; left: 0; right: 0; height: 100vh; background: var(--bg); animation: mgate-menu-out 320ms ease both; }
+  @keyframes mgate-menu-out { 40% { opacity: 1; } to { opacity: 0; } }
   .mgate__menu a { color: var(--ink); }
   .page-dark .mgate__toggle, .page-dark .mgate__menu a { color: #bbc0cc; } /* Luna, Drop: same gray as their footer links */
 }

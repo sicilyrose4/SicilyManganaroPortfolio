@@ -147,7 +147,7 @@ scheduleAmbient(2600 + enterOffset); // after the page-load entrance finishes
   update();
 })();
 
-// Featured work: over a panel the mouse becomes "VIEW" on a marker scribble in that project's color (.fw-cursor in style.css).
+// Featured work: over a panel the mouse becomes "VIEW" on a circle in that project's color (.fw-cursor in style.css).
 // Mouse and trackpad only. Scrolling moves the panels under a still mouse, so the color is rechecked then too.
 (() => {
   const fw = document.querySelector('.fw');
@@ -155,26 +155,7 @@ scheduleAmbient(2600 + enterOffset); // after the page-load entrance finishes
   const dot = document.createElement('div');
   dot.className = 'fw-cursor';
   dot.setAttribute('aria-hidden', 'true');
-  // Back-and-forth marker strokes filling a circle. Three takes with slightly different wobble are shown in
-  // turn while it's over a panel, so it keeps redrawing itself like the footer car.
-  const scribble = (seed) => {
-    const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 - 0.5; };
-    const r = 24, gap = 3.5, q = [];
-    for (let u = -r, k = 0; u <= r; u += gap, k++) {
-      const w = Math.sqrt(Math.max(r * r * 0.16, r * r - u * u)) + rand() * 4, side = k % 2 ? 1 : -1;
-      q.push([side * w, u - gap / 4 + rand()], [-side * w, u + gap / 4 + rand()]);
-    }
-    return `<path d="M${q.map((v) => v.map((n) => n.toFixed(1)).join(' ')).join('L')}"/>`;
-  };
-  dot.innerHTML = `<span><svg viewBox="-35 -35 70 70"><g transform="rotate(-32)">${[41, 97, 233].map(scribble).join('')}</g></svg>VIEW</span>`;
-  const takes = dot.querySelectorAll('path');
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let take = 0, timer = 0;
-  takes[0].classList.add('is-on');
-  const redraw = (on) => {
-    clearInterval(timer);
-    if (on && !still) timer = setInterval(() => { takes[take].classList.remove('is-on'); take = (take + 1) % takes.length; takes[take].classList.add('is-on'); }, 260);
-  };
+  dot.innerHTML = '<span>VIEW</span>';
   document.body.appendChild(dot);
   fw.classList.add('fw--cursor');
   let x = -1, y = -1, item = null, raf = 0;
@@ -182,7 +163,6 @@ scheduleAmbient(2600 + enterOffset); // after the page-load entrance finishes
     const panel = el && el.closest ? el.closest('.fw-panel') : null;
     const next = panel ? panel.closest('.fw-item') : null;
     if (next === item) return;
-    if (!next !== !item) redraw(!!next);
     item = next;
     dot.classList.toggle('is-on', !!item);
     if (!item) return; // keep the last color while it fades out
@@ -711,6 +691,40 @@ if (mgate) {
   menu.addEventListener('click', (e) => { if (e.target.closest('a[href^="#"]')) setOpen(false); }); // Work, on the home page itself
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && mgate.classList.contains('is-open')) { setOpen(false); toggle.focus(); } });
 }
+
+// Header logo: on hover the SM turns into the snail (.sm-snail in style.css). Both marks are read from their own files and
+// drawn in one SVG, so the artwork lives in one place; if either can't be read, the plain logo image simply stays.
+(() => {
+  const img = document.querySelector('.site-header__logo img');
+  if (!img || !window.matchMedia('(hover: hover)').matches) return;
+  const read = async (src) => {
+    const r = await fetch(src);
+    if (!r.ok) throw new Error(src);
+    return [...new DOMParser().parseFromString(await r.text(), 'image/svg+xml').querySelectorAll('path')];
+  };
+  Promise.all([read(img.src), read(img.src.replace('logo-sm.svg', 'logo-snail.svg'))]).then(([sm, snail]) => {
+    if (sm.length !== 2 || snail.length !== 6) return;
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 35 26.8086');
+    svg.setAttribute('class', 'sm-snail');
+    svg.setAttribute('aria-hidden', 'true');
+    const g = document.createElementNS(NS, 'g');
+    g.setAttribute('transform', 'translate(-2 -6.6) scale(0.735)'); // the snail stands a little taller than the SM, on the same baseline
+    const add = (to, path, name) => {
+      const p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', path.getAttribute('d'));
+      p.setAttribute('fill', path.getAttribute('fill'));
+      p.setAttribute('class', `sm-snail__part sm-snail__${name}`);
+      to.appendChild(p);
+    };
+    ['body', 'shell', 'horn', 'horn', 'eye', 'eye'].forEach((name, i) => add(g, snail[i], name));
+    svg.appendChild(g);
+    add(svg, sm[0], 's');
+    add(svg, sm[1], 'm');
+    img.replaceWith(svg);
+  }).catch(() => {});
+})();
 
 // See more projects (every project page): the arrows (or a swipe) slide the row one tile at a time and
 // stop at the ends; each arrow fades out when there's nothing more on its side.
