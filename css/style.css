@@ -1084,6 +1084,7 @@ a { color: inherit; text-decoration: none; }
 .cq-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 56px; }
 .cq-h3 + .cq-three { margin-top: 24px; }
 .cq-cta { display: inline-block; margin-top: 28px; padding: 10px 20px; border-radius: 999px; background: #d5f8a0; color: #121212; font-size: 14px; font-weight: 600; line-height: 20px; text-decoration: none; transition: background 200ms; }
+.cq-cta__arrow { margin-left: 5px; stroke: currentColor; stroke-width: 0.5; } /* a drawing, not the "↗" character: iPhones show that as an emoji */
 .cq-cta:hover, .cq-cta:focus-visible { background: #ebebeb; }
 .cq-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 56px; }
 .cq-stats > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding-top: 20px; border-top: 1px solid #2c2d29; }
