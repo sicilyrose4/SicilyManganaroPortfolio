@@ -128,15 +128,41 @@ a { color: inherit; text-decoration: none; }
   padding-top: 14.7px; /* art box top 110.7 − header 96 */
   padding-bottom: clamp(56px, var(--h) - 14.7px - var(--art) * 1.2107, 175px);
 }
-.hero__text { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; padding: calc(var(--art) * 0.342) 24px calc(var(--art) * 0.129) 0; } /* at full size: heading 290, level with her head; note 633–677 */
-.hero__title { margin: 0; font-family: var(--font-sans); font-weight: 500; font-size: 32px; line-height: 38px; letter-spacing: -0.64px; font-variation-settings: "opsz" 14; }
+.hero__text { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; padding: calc(var(--art) * 0.308) 24px calc(var(--art) * 0.129) 0; } /* at full size: heading 272; note 633–677 */
+.hero__title { margin: 0; font-family: var(--font-sans); font-weight: 500; font-size: min(39.6px, 3.6vw); line-height: 1.342; letter-spacing: -0.02em; font-variation-settings: "opsz" 14; color: var(--ink); }
 .hero__title .line { display: block; }
-/* The heading starts gray and fills in letter by letter (--ci = letter index, set in js/main.js) */
+.hero__title .br-s { display: none; }
+.hero__title .word, .mark { display: inline-block; white-space: nowrap; }
+.hero__title .char { display: inline-block; }
+/* Pencil marks: sized and placed in em (px at 39.6 / 39.6), so they follow the heading at every size */
+.mark { position: relative; }
+.mark:has(.mark__ink--loop) { margin-right: 0.12em; } /* keeps the loop off the next word */
+.mark__ink { position: absolute; overflow: visible; pointer-events: none; }
+.mark__ink--squiggle { left: -0.1em; top: 1.1em; width: 5.15em; height: 0.48em; }
+.mark__ink--loop { left: -0.36em; top: -0.17em; width: 5.86em; height: 1.87em; }
+.mark__ink path { fill: none; stroke: #fff; stroke-width: 8; stroke-dasharray: 1 2; }
+/* On load: letters fall into place one by one (--ci, set in js/main.js), then the squiggle, then the loop */
 @media (prefers-reduced-motion: no-preference) {
-  .js .hero__title { color: #d4d4d4; }
-  .hero__title .char { animation: ink-in 250ms linear calc(var(--enter-offset, 0ms) + 700ms + var(--ci) * 26ms) both; }
+  .hero__title { --fall: 14ms; --drawn: calc(var(--enter-offset, 0ms) + 150ms + var(--n, 58) * var(--fall) + 550ms); }
+  .js .hero__title:not(.is-split) { visibility: hidden; animation: show-late 0s 2.5s forwards; } /* until the letters are split; shows anyway if the script never runs */
+  .hero__title .char { animation: letter-fall 800ms cubic-bezier(0.25, 0.6, 0.3, 1) calc(var(--enter-offset, 0ms) + 150ms + var(--ci) * var(--fall)) both; }
+  /* The marks loop: squiggle draws, loop draws, both hold about 4s, then each goes the way it came and it starts over */
+  .mark__ink path { animation: ink-squiggle 7.5s cubic-bezier(0.45, 0.1, 0.4, 1) var(--drawn) infinite both; }
+  .mark__ink--loop path { animation-name: ink-loop; }
 }
-@keyframes ink-in { from { color: #d4d4d4; } to { color: var(--ink); } }
+/* Pencil: with a mouse, once the marks are drawn, the pointer over the headline is a pencil that leaves a line (js/main.js).
+   It's a picture that follows the mouse, not a real cursor, so it can grow out of the pointer and shrink back into it.
+   The zone starts 28px outside the text, so the pencil is fully there by the time it reaches a letter. */
+.hero__title.has-pencil { position: relative; width: fit-content; padding: 28px; margin: -28px; cursor: none; user-select: none; -webkit-user-select: none; }
+.hero__pencil { position: absolute; left: 0; top: 0; pointer-events: none; }
+.hero__pencil-tip { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; }
+.hero__pencil-tip img { display: block; width: 54px; height: 54px; margin: -49.5px 0 0 -4.5px; transform-origin: 4.5px 49.5px; /* the lead */
+  opacity: 0; transform: rotate(-32deg) scale(0.25); transition: opacity 180ms ease-out, transform 260ms ease-in; }
+.hero__pencil-tip.is-on img { opacity: 1; transform: none; transition: opacity 160ms ease-out, transform 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes letter-fall { from { opacity: 0; transform: translateY(-0.22em); } to { opacity: 1; transform: none; } }
+@keyframes ink-squiggle { 0% { stroke-dashoffset: 1; } 10%, 72% { stroke-dashoffset: 0; } 82%, 100% { stroke-dashoffset: -1; } }
+@keyframes ink-loop { 0%, 10.4% { stroke-dashoffset: 1; } 21.7%, 76% { stroke-dashoffset: 0; } 88%, 100% { stroke-dashoffset: -1; } }
+@keyframes show-late { to { visibility: visible; } }
 .hero__note { display: flex; align-items: center; gap: 20px; width: fit-content; margin-top: 32px; color: var(--accent); font-weight: 300; font-size: 14px; line-height: 22px; letter-spacing: -0.28px; }
 .hero__note:hover, .hero__note:focus-visible { font-weight: 400; }
 /* The arrow is as tall as the text beside it, however it wraps: the image keeps its size at the bottom and a line in the same weight extends its shaft up */
@@ -405,7 +431,6 @@ a { color: inherit; text-decoration: none; }
 /* ---------- Page-load entrance ---------- */
 @media (prefers-reduced-motion: no-preference) {
   .site-header,
-  .hero__title,
   .hero__note,
   .hero__desk,
   .hero__figure {
@@ -414,8 +439,7 @@ a { color: inherit; text-decoration: none; }
   /* --enter-offset holds the entrance while a dark → light background fade plays */
   .site-header { animation-delay: var(--enter-offset, 0ms); }
   .hero__desk, .hero__figure { animation-delay: calc(var(--enter-offset, 0ms) + 350ms); }
-  .hero__title { animation-delay: calc(var(--enter-offset, 0ms) + 150ms); }
-  .hero__note { animation-delay: calc(var(--enter-offset, 0ms) + 650ms); }
+  .hero__note { animation-delay: calc(var(--enter-offset, 0ms) + 1000ms); }
 
   /* Doodles fade in one by one after the desk (--i set per doodle in js/main.js).
      Animating the img keeps the wrapper free for the hover bob. */
@@ -437,8 +461,10 @@ a { color: inherit; text-decoration: none; }
 @media (max-width: 900px) {
   .hero { padding-bottom: 80px; } /* tablets: text and drawing side by side, scaled down */
   .hero__text { padding-top: 8vw; padding-bottom: 0; }
-  .hero__title { font-size: 28px; line-height: 34px; text-wrap: balance; }
+  .hero__title { font-size: 28px; }
   .hero__title .line { display: inline; }
+  .hero__title .br-s { display: inline; }
+  .mark:has(.mark__ink--loop) { margin-inline: 0.16em; } /* mid-line here: room for the loop */
   .hero__art { width: 50%; margin-right: 0; }
 }
 @media (max-width: 560px) {
@@ -460,7 +486,6 @@ a { color: inherit; text-decoration: none; }
   .hero { flex-direction: column; align-items: flex-start; gap: 28px; padding-top: 36px; padding-bottom: 72px; }
   .hero__art { order: -1; width: 234px; margin: 0; }
   .hero__text { flex: none; padding: 0; }
-  .hero__title { font-size: 28px; line-height: 34px; }
   .hero__note { margin-top: 44px; align-items: flex-start; gap: 16px; }
   .hero__note .line { display: inline; }
 

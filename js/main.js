@@ -50,16 +50,121 @@ if (backLinks.length) {
 // Fetch DM Mono Medium up front so the first hover-bold doesn't wait on a download.
 if (document.fonts) document.fonts.load('500 14px "DM Mono"');
 
-// Home heading: each letter becomes a span so it can fill in from gray, one after the other (style.css, ink-in).
+// Home heading: each letter becomes a span so they can fall into place one after the other (style.css, letter-fall).
+// Letters stay grouped in .word so a line never breaks inside a word.
 (() => {
   const title = document.querySelector('.hero__title');
   if (!title) return;
   title.setAttribute('aria-label', title.textContent.trim());
   let ci = 0;
-  title.querySelectorAll('.line').forEach((line) => {
-    line.setAttribute('aria-hidden', 'true');
-    line.innerHTML = [...line.textContent].map((ch) => (ch === ' ' ? ' ' : `<span class="char" style="--ci:${ci++}">${ch}</span>`)).join('');
+  const texts = [];
+  const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) texts.push(walker.currentNode);
+  texts.forEach((node) => {
+    const parts = document.createDocumentFragment();
+    node.textContent.split(/( )/).forEach((part) => {
+      if (!part) return;
+      if (part === ' ') { parts.append(' '); return; }
+      const word = document.createElement('span');
+      word.className = 'word';
+      [...part].forEach((ch) => {
+        const letter = document.createElement('span');
+        letter.className = 'char';
+        letter.textContent = ch;
+        letter.style.setProperty('--ci', ci);
+        ci++;
+        word.append(letter);
+      });
+      parts.append(word);
+    });
+    node.replaceWith(parts);
   });
+  title.querySelectorAll('.line').forEach((line) => line.setAttribute('aria-hidden', 'true'));
+  title.style.setProperty('--n', ci);
+  title.classList.add('is-split');
+})();
+
+// Pencil over the home headline (mouse only): moving across it draws a grainy line in the marks' blue. Each speck of
+// the line lasts about a second, then goes at its own moment, so the line crumbles away from its oldest end.
+(() => {
+  const title = document.querySelector('.hero__title');
+  if (!title || !window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const canvas = document.createElement('canvas');
+  canvas.className = 'hero__pencil';
+  canvas.setAttribute('aria-hidden', 'true');
+  const tip = document.createElement('div'); // the pencil itself, at the mouse
+  tip.className = 'hero__pencil-tip';
+  tip.setAttribute('aria-hidden', 'true');
+  tip.innerHTML = '<img src="assets/images/hero/pencil-cursor@2x.png" width="54" height="54" alt="">';
+  const ctx = canvas.getContext('2d');
+  let specks = [];
+  let last = null, mid = null, run = 0, raf = 0, arrived = 0;
+
+  const fit = () => {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = title.offsetWidth, h = title.offsetHeight;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    canvas.style.width = `${w}px`; canvas.style.height = `${h}px`;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent');
+  };
+  const draw = (now) => {
+    specks = specks.filter((s) => s.until > now);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.beginPath();
+    specks.forEach((s) => { ctx.moveTo(s.x + s.r, s.y); ctx.arc(s.x, s.y, s.r, 0, 6.3); });
+    ctx.fill();
+    raf = specks.length ? requestAnimationFrame(draw) : 0;
+  };
+  // a curve from a to b, bending toward c
+  const stroke = (a, c, b, now) => {
+    const steps = Math.ceil((Math.hypot(c.x - a.x, c.y - a.y) + Math.hypot(b.x - c.x, b.y - c.y)) / 0.7);
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps, u = 1 - t;
+      run += 0.7;
+      const width = 1.25 * Math.min(1, 0.4 + run / 14) * (1 + 0.2 * Math.sin(run / 17) + 0.12 * Math.sin(run / 5.3));
+      specks.push({
+        x: u * u * a.x + 2 * u * t * c.x + t * t * b.x + (Math.random() - 0.5) * 0.7,
+        y: u * u * a.y + 2 * u * t * c.y + t * t * b.y + (Math.random() - 0.5) * 0.7,
+        r: width * (0.75 + Math.random() * 0.4),
+        until: now + 900 + Math.random() * 500,
+      });
+    }
+  };
+  const lift = () => { last = mid = null; run = 0; arrived = 0; tip.classList.remove('is-on'); };
+  const start = () => {
+    if (title.classList.contains('has-pencil')) return;
+    title.classList.add('has-pencil');
+    title.append(canvas);
+    document.body.append(tip);
+    fit();
+    window.addEventListener('resize', () => { lift(); fit(); });
+    title.addEventListener('pointerleave', lift);
+    title.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const box = canvas.getBoundingClientRect(), now = performance.now();
+      tip.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+      if (!arrived) { arrived = now; tip.classList.add('is-on'); }
+      if (now - arrived < 180) return; // no line until the pencil has grown in
+      const moves = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+      (moves.length ? moves : [e]).forEach((m) => {
+        const p = { x: m.clientX - box.left, y: m.clientY - box.top };
+        if (last) {
+          const next = { x: (last.x + p.x) / 2, y: (last.y + p.y) / 2 };
+          stroke(mid || last, last, next, now);
+          mid = next;
+        }
+        last = p;
+      });
+      if (!raf) raf = requestAnimationFrame(draw);
+    });
+  };
+  // Ready once the loop around "memorable" has been drawn the first time (22% into the marks' cycle)
+  const path = title.querySelector('.mark__ink--loop path');
+  const marks = path && path.getAnimations ? path.getAnimations()[0] : null;
+  const timing = marks && marks.effect.getTiming();
+  setTimeout(start, timing ? timing.delay + timing.duration * 0.22 : 3300);
 })();
 
 // Hero doodles: when idle, one random doodle at a time does a single bob. Hovering pauses
