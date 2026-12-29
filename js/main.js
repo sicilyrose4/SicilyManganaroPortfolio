@@ -255,28 +255,19 @@ scheduleAmbient(2600 + enterOffset); // after the page-load entrance finishes
   update();
 })();
 
-// Featured work: over a panel the mouse becomes "VIEW" on a circle in that project's color (.fw-cursor in style.css).
-// Mouse and trackpad only. Scrolling moves the panels under a still mouse, so the color is rechecked then too.
+// Featured work: over a panel the mouse becomes Sicily's cursor doodle (.fw-cursor in style.css).
+// Mouse and trackpad only. Scrolling moves the panels under a still mouse, so it's rechecked then too.
 (() => {
   const fw = document.querySelector('.fw');
   if (!fw || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   const dot = document.createElement('div');
   dot.className = 'fw-cursor';
   dot.setAttribute('aria-hidden', 'true');
-  dot.innerHTML = '<span>VIEW</span>';
+  dot.innerHTML = '<img src="assets/images/work/cursor-arrow@2x.png" width="60" height="62" alt="">';
   document.body.appendChild(dot);
   fw.classList.add('fw--cursor');
-  let x = -1, y = -1, item = null, raf = 0;
-  const over = (el) => {
-    const panel = el && el.closest ? el.closest('.fw-panel') : null;
-    const next = panel ? panel.closest('.fw-item') : null;
-    if (next === item) return;
-    item = next;
-    dot.classList.toggle('is-on', !!item);
-    if (!item) return; // keep the last color while it fades out
-    const cs = getComputedStyle(item);
-    dot.style.setProperty('--view', cs.getPropertyValue('--view'));
-  };
+  let x = -1, y = -1, raf = 0;
+  const over = (el) => dot.classList.toggle('is-on', !!(el && el.closest && el.closest('.fw-panel')));
   addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch') return over(null);
     x = e.clientX; y = e.clientY;
