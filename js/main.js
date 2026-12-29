@@ -50,13 +50,12 @@ if (backLinks.length) {
 // Fetch DM Mono Medium up front so the first hover-bold doesn't wait on a download.
 if (document.fonts) document.fonts.load('500 14px "DM Mono"');
 
-// Home heading: each letter becomes a span so they can fall into place one after the other (style.css, letter-fall).
-// Letters stay grouped in .word so a line never breaks inside a word.
+// Home heading: each word becomes a span so they can fade in one after the other (style.css, word-in).
 (() => {
   const title = document.querySelector('.hero__title');
   if (!title) return;
   title.setAttribute('aria-label', title.textContent.trim());
-  let ci = 0;
+  let wi = 0;
   const texts = [];
   const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) texts.push(walker.currentNode);
@@ -67,20 +66,14 @@ if (document.fonts) document.fonts.load('500 14px "DM Mono"');
       if (part === ' ') { parts.append(' '); return; }
       const word = document.createElement('span');
       word.className = 'word';
-      [...part].forEach((ch) => {
-        const letter = document.createElement('span');
-        letter.className = 'char';
-        letter.textContent = ch;
-        letter.style.setProperty('--ci', ci);
-        ci++;
-        word.append(letter);
-      });
+      word.textContent = part;
+      word.style.setProperty('--wi', wi++);
       parts.append(word);
     });
     node.replaceWith(parts);
   });
   title.querySelectorAll('.line').forEach((line) => line.setAttribute('aria-hidden', 'true'));
-  title.style.setProperty('--n', ci);
+  title.style.setProperty('--n', wi);
   title.classList.add('is-split');
 })();
 
@@ -141,6 +134,12 @@ if (document.fonts) document.fonts.load('500 14px "DM Mono"');
     fit();
     window.addEventListener('resize', () => { lift(); fit(); });
     title.addEventListener('pointerleave', lift);
+    let at = null, check = 0; // scrolling slides the projects over a still mouse: put the pencil away as soon as they reach it
+    title.addEventListener('pointermove', (e) => { at = e; });
+    window.addEventListener('scroll', () => {
+      if (!arrived || !at || check) return;
+      check = requestAnimationFrame(() => { check = 0; const el = document.elementFromPoint(at.clientX, at.clientY); if (arrived && !(el && title.contains(el))) lift(); });
+    }, { passive: true });
     if (document.fonts) document.fonts.ready.then(fit);
     // The normal cursor hides only once the pencil is showing, so a mouse resting there never vanishes
     const show = (e) => {
@@ -167,7 +166,7 @@ if (document.fonts) document.fonts.load('500 14px "DM Mono"');
       if (!raf) raf = requestAnimationFrame(draw);
     });
   };
-  start(); // from the first letter: no waiting for the marks to finish drawing
+  start(); // from the first word: no waiting for the marks to finish drawing
 })();
 
 // Hero doodles: when idle, one random doodle at a time does a single bob. Hovering pauses
@@ -366,6 +365,21 @@ if (arts.length) {
   cv.className = 'fw-tear'; cv.setAttribute('aria-hidden', 'true'); fw.prepend(cv); main.classList.add('has-paper');
   const PAD = 80, TILT = 1.1;
   const css = getComputedStyle(fw), grain = new Image();
+  // Touch: the hero is fixed to the screen and the sheet scrolls over it; if it doesn't all fit (small or sideways phones) it scrolls normally
+  let sheetTop = 0, resting = 0;
+  const hold = () => {
+    const top = main.offsetTop;
+    const bottom = (el) => { let y = el.offsetHeight; while (el && el !== hero) { y += el.offsetTop; el = el.offsetParent; } return y; }; // ignores the fade-in's movement
+    const end = Math.max(bottom(hero.querySelector('.hero__note')), bottom(hero.querySelector('.hero__art')));
+    main.style.setProperty('--held-top', top + 'px');
+    main.style.setProperty('--held-h', hero.offsetHeight + 'px');
+    main.classList.toggle('is-held', touch.matches && top + end <= innerHeight + 8);
+    sheetTop = fw.offsetTop;
+  };
+  const slide = () => {
+    hero.classList.add('is-scrolling'); clearTimeout(resting); resting = setTimeout(() => hero.classList.remove('is-scrolling'), 180);
+    hero.classList.toggle('is-covered', scrollY > sheetTop + 120);
+  };
   const draw = () => {
     const W = document.documentElement.clientWidth + PAD * 2, H = W < 1060 ? 40 : 54, d = Math.min(devicePixelRatio || 1, 2);
     let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; // same tear every visit
@@ -379,6 +393,7 @@ if (arts.length) {
     if (grain.naturalWidth) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = c.createPattern(grain, 'repeat'); c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'source-over'; }
     if (window.innerWidth >= 900) fill((x) => face(x) + 0.6, css.getPropertyValue('--lead').trim(), PAD + list.offsetLeft); // below 900px the text is on top, on plain paper
     fw.style.setProperty('--ph', panel.offsetHeight + 'px');
+    hold();
     hero.style.setProperty('--pin', Math.min(main.offsetTop, window.innerHeight - hero.offsetHeight) + 'px'); // a hero taller than the window shows its bottom first
   };
   let cur = scrollY, raf = 0, width = 0;
@@ -393,9 +408,11 @@ if (arts.length) {
   grain.src = (css.getPropertyValue('--grain').match(/url\("(.*?)"\)/) || [])[1] || '';
   size();
   addEventListener('load', () => { draw(); paint(); });
+  if (document.fonts) document.fonts.ready.then(hold);
   addEventListener('resize', size);
   addEventListener('scroll', () => {
-    if (!touch.matches && !raf) raf = requestAnimationFrame(loop); // phones and tablets: nothing pinned or tilted, so nothing to do
+    if (touch.matches) slide();
+    else if (!raf) raf = requestAnimationFrame(loop);
   }, { passive: true });
 })();
 

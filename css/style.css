@@ -133,7 +133,6 @@ a { color: inherit; text-decoration: none; }
 .hero__title .line { display: block; }
 .hero__title .br-s { display: none; }
 .hero__title .word, .mark { display: inline-block; white-space: nowrap; }
-.hero__title .char { display: inline-block; }
 /* Pencil marks: sized and placed in em (px at 39.6 / 39.6), so they follow the heading at every size */
 .mark { position: relative; }
 .mark:has(.mark__ink--loop) { margin-right: 0.12em; } /* keeps the loop off the next word */
@@ -141,11 +140,11 @@ a { color: inherit; text-decoration: none; }
 .mark__ink--squiggle { left: -0.1em; top: 1.1em; width: 5.15em; height: 0.48em; }
 .mark__ink--loop { left: -0.36em; top: -0.17em; width: 5.86em; height: 1.87em; }
 .mark__ink path { fill: none; stroke: #fff; stroke-width: 8; stroke-dasharray: 1 2; }
-/* On load: letters fall into place one by one (--ci, set in js/main.js), then the squiggle, then the loop */
+/* On load: the words fade in one by one, drifting up a little (--wi, set in js/main.js), then the squiggle, then the loop */
 @media (prefers-reduced-motion: no-preference) {
-  .hero__title { --fall: 14ms; --drawn: calc(var(--enter-offset, 0ms) + 150ms + var(--n, 58) * var(--fall) + 550ms); }
-  .js .hero__title:not(.is-split) { visibility: hidden; animation: show-late 0s 2.5s forwards; } /* until the letters are split; shows anyway if the script never runs */
-  .hero__title .char { animation: letter-fall 800ms cubic-bezier(0.25, 0.6, 0.3, 1) calc(var(--enter-offset, 0ms) + 150ms + var(--ci) * var(--fall)) both; }
+  .hero__title { --drawn: calc(var(--enter-offset, 0ms) + 960ms + var(--n, 9) * 170ms); }
+  .js .hero__title:not(.is-split) { visibility: hidden; animation: show-late 0s 2.5s forwards; } /* until the words are split; shows anyway if the script never runs */
+  .hero__title .word { animation: word-in 1400ms cubic-bezier(0.22, 0.7, 0.25, 1) calc(var(--enter-offset, 0ms) + 150ms + var(--wi) * 170ms) both; }
   /* The marks loop: squiggle draws, loop draws, both hold about 4s, then each goes the way it came and it starts over */
   .mark__ink path { animation: ink-squiggle 7.5s cubic-bezier(0.45, 0.1, 0.4, 1) var(--drawn) infinite both; }
   .mark__ink--loop path { animation-name: ink-loop; }
@@ -156,11 +155,11 @@ a { color: inherit; text-decoration: none; }
 .hero__title.has-pencil { position: relative; width: fit-content; padding: 28px; margin: -28px; user-select: none; -webkit-user-select: none; }
 .hero__title.is-penciled { cursor: none; }
 .hero__pencil { position: absolute; left: 0; top: 0; pointer-events: none; }
-.hero__pencil-tip { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; }
+.hero__pencil-tip { position: fixed; left: 0; top: 0; z-index: 1; pointer-events: none; } /* above the hero (0), under the torn sheet (2): the projects cover it like the rest of the heading */
 .hero__pencil-tip img { display: block; width: 54px; height: 54px; margin: -49.5px 0 0 -4.5px; transform-origin: 4.5px 49.5px; /* the lead */
   opacity: 0; transform: rotate(-32deg) scale(0.25); transition: opacity 180ms ease-out, transform 260ms ease-in; }
 .hero__pencil-tip.is-on img { opacity: 1; transform: none; transition: opacity 160ms ease-out, transform 420ms cubic-bezier(0.22, 1, 0.36, 1); }
-@keyframes letter-fall { from { opacity: 0; transform: translateY(-0.22em); } to { opacity: 1; transform: none; } }
+@keyframes word-in { from { opacity: 0; transform: translateY(0.22em); } to { opacity: 1; transform: none; } }
 @keyframes ink-squiggle { 0% { stroke-dashoffset: 1; } 10%, 72% { stroke-dashoffset: 0; } 82%, 100% { stroke-dashoffset: -1; } }
 @keyframes ink-loop { 0%, 10.4% { stroke-dashoffset: 1; } 21.7%, 76% { stroke-dashoffset: 0; } 88%, 100% { stroke-dashoffset: -1; } }
 @keyframes show-late { to { visibility: visible; } }
@@ -186,10 +185,18 @@ a { color: inherit; text-decoration: none; }
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .22 0 0 0 0 .28 0 0 0 .5 -.18'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23g)' opacity='.26'/%3E%3C/svg%3E"); }
 /* The sheet and the first panel's color both run past the window's sides, so a tilted sheet never shows a gap */
 .has-paper .fw::before { content: ""; position: absolute; z-index: -1; inset: 0 -80px; background: var(--grain), #fff; }
-.fw-tear { position: absolute; z-index: -2; left: -80px; bottom: calc(100% - 1px); max-width: none; pointer-events: none;
+.fw-tear { position: absolute; z-index: -2; left: -80px; bottom: calc(100% - 1px); max-width: none;
   filter: drop-shadow(0 -1px 1px rgba(37, 46, 64, 0.16)) drop-shadow(0 -8px 14px rgba(37, 46, 64, 0.13)); }
-/* Touch: nothing is pinned or tilted, the hero and the sheet scroll together (iPhone Safari shook the pinned hero) */
-@media (hover: none) { .has-paper .hero { position: relative; top: auto; } .has-paper .fw { rotate: none; } }
+/* Touch: iPhone Safari shook the hero when it was sticky, so there it's fixed to the screen (.is-held, js/main.js, only when
+   all of it fits on the screen) and its looping animations wait while a finger scrolls (.is-scrolling). The sheet never tilts. */
+@media (hover: none) {
+  .has-paper .hero { position: relative; top: auto; }
+  .has-paper .fw { rotate: none; }
+  .has-paper.is-held { padding-top: var(--held-h); }
+  .has-paper.is-held .hero { position: fixed; top: var(--held-top); left: 0; right: 0; will-change: transform; }
+  .has-paper.is-held .hero.is-covered { visibility: hidden; }
+  .hero.is-scrolling :is(.mark__ink path, .hero__arrow, .hero__sway, .hero__breath, .hero__orbit, .hero__swell, .doodle) { animation-play-state: paused; }
+}
 @media (min-width: 900px) {
   .has-paper .fw::after { content: ""; position: absolute; left: 100%; top: 0; width: 80px; height: var(--ph, 0); background: linear-gradient(var(--lead), var(--lead-end)); }
 }
@@ -364,6 +371,7 @@ a { color: inherit; text-decoration: none; }
 .fw-cursor img { display: block; width: 60px; max-width: none; height: 62px; margin: -11px 0 0 -34px; transform-origin: 34px 11px; /* the arrow's tip */
   opacity: 0; transform: scale(0.4); transition: transform 0.2s ease, opacity 0.15s ease; }
 .fw-cursor.is-on img { opacity: 1; transform: none; }
+.fw-cursor:not(.is-on) img { transition-duration: 0.2s, 0.06s; } /* gone before the headline's pencil can appear */
 .fw--cursor .fw-panel { cursor: none; }
 @media (prefers-reduced-motion: reduce) { .fw-cursor img { transition: none; } }
 
@@ -428,7 +436,7 @@ a { color: inherit; text-decoration: none; }
   /* --enter-offset holds the entrance while a dark → light background fade plays */
   .site-header { animation-delay: var(--enter-offset, 0ms); }
   .hero__desk, .hero__figure { animation-delay: calc(var(--enter-offset, 0ms) + 350ms); }
-  .hero__note { animation-delay: calc(var(--enter-offset, 0ms) + 1000ms); }
+  .hero__note { animation-duration: 1400ms; animation-delay: calc(var(--enter-offset, 0ms) + 1930ms); } /* as the last words settle */
 
   /* Doodles fade in one by one after the desk (--i set per doodle in js/main.js).
      Animating the img keeps the wrapper free for the hover bob. */
