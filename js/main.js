@@ -385,7 +385,7 @@ if (arts.length) {
   const paint = () => {
     const y = fw.offsetTop - cur, p = Math.min(1, Math.max(0, (innerHeight * 0.95 - y) / (innerHeight * 0.8)));
     fw.style.setProperty('--tilt', still || touch.matches ? '0deg' : (TILT * (1 - p) ** 2 * (innerWidth < 768 ? 1.5 : 1)).toFixed(3) + 'deg');
-    hero.style.opacity = y < -120 ? 0 : ''; // fully covered: keeps it from showing behind the footer
+    hero.style.opacity = y < -120 && !touch.matches ? 0 : ''; // fully covered: keeps it from showing behind the footer
   };
   const loop = () => { cur += (scrollY - cur) * 0.18; if (Math.abs(scrollY - cur) < 0.3) cur = scrollY; paint(); raf = cur === scrollY ? 0 : requestAnimationFrame(loop); };
   const size = () => { if (touch.matches && innerWidth === width) return; width = innerWidth; draw(); paint(); }; // phones: ignore the address bar sliding away
@@ -395,8 +395,7 @@ if (arts.length) {
   addEventListener('load', () => { draw(); paint(); });
   addEventListener('resize', size);
   addEventListener('scroll', () => {
-    if (touch.matches) { cur = scrollY; paint(); } // phones and tablets: no tilt, the sheet only scrolls (turning it while a finger scrolls made the page shake)
-    else if (!raf) raf = requestAnimationFrame(loop);
+    if (!touch.matches && !raf) raf = requestAnimationFrame(loop); // phones and tablets: nothing pinned or tilted, so nothing to do
   }, { passive: true });
 })();
 
