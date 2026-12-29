@@ -339,27 +339,46 @@ if (arts.length) {
   }, { passive: true });
 })();
 
-// Star row that grows with the scroll (.star-row--grow, home): a short start shows at the top of the page and the
-// line reaches the right edge only once part of the second project's panel is in view (12% of the window height), or
-// just before the row leaves the top on short windows. Scrolling back up shortens it.
+// Torn paper (home, style.css "Torn paper"): Featured work slides up over the hero as a torn sheet. The strip above
+// it is drawn here: white torn core, then the sheet, with the first project's color printed right up to the tear.
 (() => {
-  const row = document.querySelector('.star-row--grow');
-  if (!row || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const START = 0.12;
-  const second = document.querySelectorAll('.fw-panel')[1];
-  let raf = 0;
-  const update = () => {
-    raf = 0;
-    const y = row.getBoundingClientRect().top + scrollY;       // where the row sits on the page
-    const from = Math.max(0, y - innerHeight * 0.97), full = second ? second.getBoundingClientRect().top + scrollY - innerHeight * 0.88 : y - innerHeight * 0.4;
-    const to = Math.max(from + 200, Math.min(full, y - 30));
-    const p = Math.max(0, Math.min(1, (scrollY - from) / (to - from)));
-    row.style.setProperty('--grow', (START + (1 - START) * p).toFixed(4));
+  const hero = document.querySelector('.page-home .hero'), fw = document.querySelector('.fw');
+  if (!hero || !fw) return;
+  const main = hero.parentElement, list = fw.querySelector('.fw-list'), panel = fw.querySelector('.fw-panel');
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches, touch = window.matchMedia('(hover: none)');
+  const cv = document.createElement('canvas'), c = cv.getContext('2d');
+  cv.className = 'fw-tear'; cv.setAttribute('aria-hidden', 'true'); fw.prepend(cv); main.classList.add('has-paper');
+  const PAD = 80, TILT = 1.1;
+  const css = getComputedStyle(fw), grain = new Image();
+  const draw = () => {
+    const W = document.documentElement.clientWidth + PAD * 2, H = W < 1060 ? 40 : 54, d = Math.min(devicePixelRatio || 1, 2);
+    let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; // same tear every visit
+    const noise = (step) => { const a = Array.from({ length: Math.ceil(W / step) + 3 }, () => r() - 0.5); return (x) => { const i = Math.floor(x / step), t = x / step - i; return a[i] + (a[i + 1] - a[i]) * t * t * (3 - 2 * t); }; };
+    const n1 = noise(190), n2 = noise(46), n3 = noise(11), n4 = noise(2.5), n5 = noise(70), n6 = noise(7), n7 = noise(2.5);
+    cv.width = W * d; cv.height = H * d; cv.style.width = W + 'px'; cv.style.height = H + 'px'; c.setTransform(d, 0, 0, d, 0, 0);
+    const top = (x) => 15 + n1(x) * 17 + n2(x) * 7 + n3(x) * 3 + n4(x) * 1.6;   // the rip
+    const face = (x) => top(x) + 7 + n5(x) * 8 + n6(x) * 2.4 + n7(x) * 1.4;     // where the sheet's surface starts
+    const fill = (f, color, from = 0) => { c.beginPath(); c.moveTo(from, H); for (let x = from; x <= W; x += 0.5) c.lineTo(x, f(x)); c.lineTo(W, H); c.fillStyle = color; c.fill(); };
+    fill(top, '#fff'); fill(face, '#e9ebf0'); fill((x) => face(x) + 1.4, '#fff');
+    if (grain.naturalWidth) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = c.createPattern(grain, 'repeat'); c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'source-over'; }
+    if (window.innerWidth >= 900) fill((x) => face(x) + 0.6, css.getPropertyValue('--lead').trim(), PAD + list.offsetLeft); // below 900px the text is on top, on plain paper
+    fw.style.setProperty('--ph', panel.offsetHeight + 'px');
+    hero.style.setProperty('--pin', Math.min(main.offsetTop, window.innerHeight - hero.offsetHeight) + 'px'); // a hero taller than the window shows its bottom first
   };
-  const queue = () => { if (!raf) raf = requestAnimationFrame(update); };
-  addEventListener('scroll', queue, { passive: true });
-  addEventListener('resize', queue);
-  update();
+  let cur = scrollY, raf = 0, width = 0;
+  const paint = () => {
+    const y = fw.offsetTop - cur, p = Math.min(1, Math.max(0, (innerHeight * 0.95 - y) / (innerHeight * 0.8)));
+    fw.style.setProperty('--tilt', still ? '0deg' : (TILT * (1 - p) ** 2 * (innerWidth < 768 ? 1.5 : 1)).toFixed(3) + 'deg');
+    hero.style.opacity = y < -120 ? 0 : ''; // fully covered: keeps it from showing behind the footer
+  };
+  const loop = () => { cur += (scrollY - cur) * 0.18; if (Math.abs(scrollY - cur) < 0.3) cur = scrollY; paint(); raf = cur === scrollY ? 0 : requestAnimationFrame(loop); };
+  const size = () => { if (touch.matches && innerWidth === width) return; width = innerWidth; draw(); paint(); }; // phones: ignore the address bar sliding away
+  grain.onload = draw;
+  grain.src = (css.getPropertyValue('--grain').match(/url\("(.*?)"\)/) || [])[1] || '';
+  size();
+  addEventListener('load', () => { draw(); paint(); });
+  addEventListener('resize', size);
+  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(loop); }, { passive: true });
 })();
 
 // Luna (.lv): runs before the page fade-in below so it can take these elements out of it.
