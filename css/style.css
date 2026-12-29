@@ -821,35 +821,33 @@ a { color: inherit; text-decoration: none; }
 }
 /* art box = the padlock as Figma renders it (ink 653→787 × 226→423) plus 8px padding */
 .lock__art { width: 150px; margin-top: 84px; } /* art top 218 − back link bottom 134 */
-/* Reveal pill under the padlock (Figma 783:9796, y 448). Clicking it bursts the pill into particles
-   (a canvas drawn by js/main.js) and the password text (Figma 783:9846) fades in in the same spot. */
+/* "Reveal password", a quiet text link under the form (Sicily: the dark pill under the padlock looked busy; no underline).
+   Clicking it breaks the text into particles (a canvas drawn by js/main.js) and the password fades in in the same spot. */
 .lock__reveal-wrap {
   position: relative;
   display: grid;
   place-items: center;
-  margin-top: 17px; /* pill top 448 − art box bottom 431 */
+  margin-top: 36px;
   height: 37px;
 }
 .lock__reveal-wrap > * { grid-area: 1 / 1; }
 .lock__reveal {
   height: 37px;
-  padding: 0 26px;
+  padding: 0 12px;
   border: 0;
-  border-radius: 42px;
-  background: var(--ink);
-  color: #fbfbfb;
-  font: 12px/17px var(--font-mono);
+  background: none;
+  color: var(--accent);
+  font: 14px/17px var(--font-mono);
   letter-spacing: -0.24px;
   cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.2s ease;
+  transition: color 0.2s ease;
 }
-.lock__reveal:hover { background: var(--accent); }
-.lock__reveal:active { transform: scale(0.97); }
+.lock__reveal:hover { color: var(--ink); }
 .lock__reveal.is-gone { visibility: hidden; }
 .lock__password {
   margin: 0;
   color: var(--ink);
-  font: 12px/17px var(--font-mono);
+  font: 14px/17px var(--font-mono);
   letter-spacing: -0.24px;
   opacity: 0;
   filter: blur(6px);
@@ -860,7 +858,7 @@ a { color: inherit; text-decoration: none; }
 .lock__password strong { font-weight: 500; -webkit-text-stroke: 0.4px currentColor; } /* DM Mono tops out at 500, so a hairline stroke makes it read bolder */
 .lock__burst { position: absolute; z-index: 2; pointer-events: none; }
 .lock__title {
-  margin: 38px 0 0; /* title top 523 − pill bottom 485 */
+  margin: 24px 0 0;
   height: 49px;
   color: var(--ink);
   font-family: var(--font-sans);
@@ -876,7 +874,7 @@ a { color: inherit; text-decoration: none; }
   gap: 20px;
   width: 606px;
   max-width: 100%;
-  margin-top: 59px; /* row top 631 − title box end 572 */
+  margin-top: 36px;
   text-align: left;
 }
 .lock__field { position: relative; flex: 1 1 397px; min-width: 0; }
@@ -933,7 +931,9 @@ a { color: inherit; text-decoration: none; }
   .lock-page { padding: 48px 0 120px; }
   .lock__art { margin-top: 48px; }
   .lock__title { height: auto; font-size: 26px; line-height: 34px; }
-  .lock__form { flex-direction: column; align-items: stretch; margin-top: 48px; gap: 40px; }
+  .lock__form { flex-direction: column; align-items: stretch; margin-top: 36px; gap: 16px; }
+  .lock__form:has(.lock__error:not(:empty)) { gap: 40px; } /* room for the error line */
+  .lock__reveal-wrap { margin-top: 24px; }
   .lock__field { flex: none; } /* the 397px basis would otherwise become a height when stacked */
   .lock__submit { width: 100%; }
 }

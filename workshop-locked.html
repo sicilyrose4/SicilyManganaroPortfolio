@@ -22,8 +22,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=202612230934">
-  <script src="js/main.js?v=202612230934" defer></script>
+  <link rel="stylesheet" href="css/style.css?v=202612282224">
+  <script src="js/main.js?v=202612282224" defer></script>
   <script>document.documentElement.classList.add('js')</script>
   <script>
     // Arriving from a dark page (e.g. Luna's BACK TO HOME): start dark and fade to light first.
@@ -59,11 +59,6 @@
     <!-- data-password-gate: the project this unlocks; data-next: where to go once unlocked -->
     <section class="lock" data-password-gate="workshop" data-next="workshop.html">
       <img class="lock__art" data-reveal src="assets/images/lock/password-protected.png" width="300" height="426" alt="Hand-drawn padlock">
-      <!-- Figma 783:9796 / 783:9846: the pill bursts into particles and the password shows in its place -->
-      <div class="lock__reveal-wrap" data-reveal>
-        <button class="lock__reveal" type="button">Click here to reveal password</button>
-        <p class="lock__password" aria-live="polite"></p>
-      </div>
       <h1 class="lock__title" data-reveal>This project is password protected.</h1>
       <form class="lock__form" data-reveal novalidate>
         <div class="lock__field">
@@ -73,6 +68,11 @@
         </div>
         <button class="outline-button lock__submit" type="submit">ENTER</button>
       </form>
+      <!-- The text breaks into particles and the password shows in its place -->
+      <div class="lock__reveal-wrap" data-reveal>
+        <button class="lock__reveal" type="button">Reveal password</button>
+        <p class="lock__password" aria-live="polite"></p>
+      </div>
     </section>
   </main>
 </body>

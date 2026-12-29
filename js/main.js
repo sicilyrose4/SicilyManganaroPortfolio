@@ -415,7 +415,7 @@ if (gate) {
   });
   input.addEventListener('input', () => { error.textContent = ''; });
 
-  // "Click here to reveal password" (Figma 783:9796 → 783:9846): the pill blows apart into particles
+  // "Reveal password" (under the form): the text blows apart into particles
   // that drift outward and fade, and "Password: …" fades in where it was.
   const reveal = gate.querySelector('.lock__reveal');
   const shown = gate.querySelector('.lock__password');

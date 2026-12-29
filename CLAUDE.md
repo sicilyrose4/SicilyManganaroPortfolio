@@ -30,7 +30,7 @@ Rebuild of sicilymanganaro.com. Designs live in Figma; code implements them.
 - When `workshop.html` is built, put this first in its `<head>` so it can't be opened without unlocking, and point the Workshop card on the home page at `workshop.html`:
   `<script>try { if (!sessionStorage.getItem('unlocked:workshop')) location.replace('workshop-locked.html'); } catch (e) { location.replace('workshop-locked.html'); }</script>`
 - This is a light gate only (static hosting): don't publish anything that must stay truly private.
-- Lock pages follow Figma 783:9796: a "Click here to reveal password" pill under the padlock (`.lock__reveal`) bursts into particles on click (a canvas drawn by `burst()` in `js/main.js`) and "Password: …" (Figma 783:9846) fades in where it was; the password is read from `PROJECT_PASSWORDS`, never written in the HTML. The home cards carry no "Password protected" pill (removed so the gate doesn't scare visitors off).
+- Lock pages follow Figma 783:9796: "Reveal password", a plain text link under the form (`.lock__reveal`; moved from a dark pill under the padlock that looked busy, no underline, Sicily's call), bursts into particles on click (a canvas drawn by `burst()` in `js/main.js`) and "Password: …" fades in where it was; the password is read from `PROJECT_PASSWORDS`, never written in the HTML. The home cards carry no "Password protected" pill (removed so the gate doesn't scare visitors off).
 
 ## Bone Dry case study
 - `bone-dry.html` (Figma 340:2951) is a light page on pure white with full-width dark/gray bands. All its styles are the `.bd-*` block at the end of `style.css`; comments there give the Figma y positions.
