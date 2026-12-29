@@ -132,7 +132,7 @@ if (document.fonts) document.fonts.load('500 14px "DM Mono"');
       });
     }
   };
-  const lift = () => { last = mid = null; run = 0; arrived = 0; tip.classList.remove('is-on'); };
+  const lift = () => { last = mid = null; run = 0; arrived = 0; tip.classList.remove('is-on'); title.classList.remove('is-penciled'); };
   const start = () => {
     if (title.classList.contains('has-pencil')) return;
     title.classList.add('has-pencil');
@@ -141,11 +141,18 @@ if (document.fonts) document.fonts.load('500 14px "DM Mono"');
     fit();
     window.addEventListener('resize', () => { lift(); fit(); });
     title.addEventListener('pointerleave', lift);
+    if (document.fonts) document.fonts.ready.then(fit);
+    // The normal cursor hides only once the pencil is showing, so a mouse resting there never vanishes
+    const show = (e) => {
+      if (e.pointerType !== 'mouse') return;
+      tip.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+      if (!arrived) { arrived = performance.now(); tip.classList.add('is-on'); title.classList.add('is-penciled'); }
+    };
+    title.addEventListener('pointerover', show); // also catches a mouse already resting on the text as the page loads
     title.addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse') return;
+      show(e);
       const box = canvas.getBoundingClientRect(), now = performance.now();
-      tip.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
-      if (!arrived) { arrived = now; tip.classList.add('is-on'); }
       if (now - arrived < 180) return; // no line until the pencil has grown in
       const moves = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
       (moves.length ? moves : [e]).forEach((m) => {
@@ -160,11 +167,7 @@ if (document.fonts) document.fonts.load('500 14px "DM Mono"');
       if (!raf) raf = requestAnimationFrame(draw);
     });
   };
-  // Ready once the loop around "memorable" has been drawn the first time (22% into the marks' cycle)
-  const path = title.querySelector('.mark__ink--loop path');
-  const marks = path && path.getAnimations ? path.getAnimations()[0] : null;
-  const timing = marks && marks.effect.getTiming();
-  setTimeout(start, timing ? timing.delay + timing.duration * 0.22 : 3300);
+  start(); // from the first letter: no waiting for the marks to finish drawing
 })();
 
 // Hero doodles: when idle, one random doodle at a time does a single bob. Hovering pauses

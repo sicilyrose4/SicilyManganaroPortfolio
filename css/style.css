@@ -153,7 +153,8 @@ a { color: inherit; text-decoration: none; }
 /* Pencil: with a mouse, once the marks are drawn, the pointer over the headline is a pencil that leaves a line (js/main.js).
    It's a picture that follows the mouse, not a real cursor, so it can grow out of the pointer and shrink back into it.
    The zone starts 28px outside the text, so the pencil is fully there by the time it reaches a letter. */
-.hero__title.has-pencil { position: relative; width: fit-content; padding: 28px; margin: -28px; cursor: none; user-select: none; -webkit-user-select: none; }
+.hero__title.has-pencil { position: relative; width: fit-content; padding: 28px; margin: -28px; user-select: none; -webkit-user-select: none; }
+.hero__title.is-penciled { cursor: none; }
 .hero__pencil { position: absolute; left: 0; top: 0; pointer-events: none; }
 .hero__pencil-tip { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; }
 .hero__pencil-tip img { display: block; width: 54px; height: 54px; margin: -49.5px 0 0 -4.5px; transform-origin: 4.5px 49.5px; /* the lead */
