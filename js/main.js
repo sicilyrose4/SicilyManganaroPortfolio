@@ -257,6 +257,7 @@ scheduleAmbient(2600 + enterOffset); // after the page-load entrance finishes
 
 // Featured work: over a panel the mouse becomes Sicily's cursor doodle (.fw-cursor in style.css).
 // Mouse and trackpad only. Scrolling moves the panels under a still mouse, so it's rechecked then too.
+// The arrow turns on its tip to face the way the mouse is moving and keeps facing that way when it stops.
 (() => {
   const fw = document.querySelector('.fw');
   if (!fw || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
@@ -268,8 +269,29 @@ scheduleAmbient(2600 + enterOffset); // after the page-load entrance finishes
   fw.classList.add('fw--cursor');
   let x = -1, y = -1, raf = 0;
   const over = (el) => dot.classList.toggle('is-on', !!(el && el.closest && el.closest('.fw-panel')));
+  const REST = 12.6; // the way the drawing points: degrees clockwise from straight up
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let vx = 0, vy = 0, angle = 0, target = 0, turning = 0, last = 0, moved = 0;
+  const turn = (now) => {
+    const dt = Math.max(0, Math.min(50, now - last)); last = now;
+    angle += (target - angle) * (1 - Math.exp(-dt / 85));
+    if (Math.abs(target - angle) < 0.2) angle = target;
+    dot.firstChild.style.rotate = angle.toFixed(2) + 'deg';
+    turning = angle === target ? 0 : requestAnimationFrame(turn);
+  };
+  const steer = (dx, dy) => {
+    if (still) return;
+    const now = performance.now(), keep = Math.exp((moved - now) / 60); moved = now;
+    vx = vx * keep + dx; vy = vy * keep + dy; // the last moment's movement, so one shaky step doesn't swing it
+    if (Math.hypot(vx, vy) < 7) return;
+    const to = Math.atan2(vx, -vy) * 180 / Math.PI - REST;
+    target = angle + ((to - angle) % 360 + 540) % 360 - 180; // the short way round
+    if (!dot.classList.contains('is-on')) angle = target; // already facing the right way when it appears
+    if (!turning) { last = performance.now(); turning = requestAnimationFrame(turn); }
+  };
   addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch') return over(null);
+    if (x >= 0) steer(e.clientX - x, e.clientY - y);
     x = e.clientX; y = e.clientY;
     dot.style.transform = `translate(${x}px, ${y}px)`;
     over(e.target);
@@ -362,7 +384,7 @@ if (arts.length) {
   let cur = scrollY, raf = 0, width = 0;
   const paint = () => {
     const y = fw.offsetTop - cur, p = Math.min(1, Math.max(0, (innerHeight * 0.95 - y) / (innerHeight * 0.8)));
-    fw.style.setProperty('--tilt', still ? '0deg' : (TILT * (1 - p) ** 2 * (innerWidth < 768 ? 1.5 : 1)).toFixed(3) + 'deg');
+    fw.style.setProperty('--tilt', still || touch.matches ? '0deg' : (TILT * (1 - p) ** 2 * (innerWidth < 768 ? 1.5 : 1)).toFixed(3) + 'deg');
     hero.style.opacity = y < -120 ? 0 : ''; // fully covered: keeps it from showing behind the footer
   };
   const loop = () => { cur += (scrollY - cur) * 0.18; if (Math.abs(scrollY - cur) < 0.3) cur = scrollY; paint(); raf = cur === scrollY ? 0 : requestAnimationFrame(loop); };
@@ -372,7 +394,10 @@ if (arts.length) {
   size();
   addEventListener('load', () => { draw(); paint(); });
   addEventListener('resize', size);
-  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(loop); }, { passive: true });
+  addEventListener('scroll', () => {
+    if (touch.matches) { cur = scrollY; paint(); } // phones and tablets: no tilt, the sheet only scrolls (turning it while a finger scrolls made the page shake)
+    else if (!raf) raf = requestAnimationFrame(loop);
+  }, { passive: true });
 })();
 
 // Luna (.lv): runs before the page fade-in below so it can take these elements out of it.
