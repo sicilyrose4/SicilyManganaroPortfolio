@@ -24,6 +24,8 @@ button{cursor:pointer}p,h2{margin:0;font-weight:400}
 .moving #mid,.moving #l,.moving #r,.moving #tag,.moving #picks,.moving #day,.moving #else,.moving #act{opacity:0;transition:none}
 #picks,#day{transition:opacity .45s}
 :focus-visible{outline:2px solid currentColor;outline-offset:4px}
+/* behind the canvas: only seen where the browser can't draw Zig */
+#app{background:linear-gradient(160deg,#56659a,#8a6088)}[data-s=needs] #app{background:linear-gradient(160deg,#96364f,#b0563a)}[data-s=stuck] #app{background:linear-gradient(160deg,#50555f,#66616c)}[data-s=done] #app{background:linear-gradient(160deg,#2a6e55,#4c7a35)}
 /* labels */
 #title,#tag,#day time{font-size:15px;font-weight:500;letter-spacing:0;color:#ffffffd9}
 #title{left:var(--pad);top:calc(var(--pad) - 10px);line-height:40px;max-width:calc(100% - 2*var(--pad) - 60px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -197,22 +199,12 @@ void main(){vec2 px=vec2(gl_FragCoord.x,R.y*Q-gl_FragCoord.y)/Q;vec2 p=(px-R*.5)
 if(gl){const pr=gl.createProgram();[[gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'],[gl.FRAGMENT_SHADER,FS]].forEach(([k,s])=>{const x=gl.createShader(k);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(x));gl.attachShader(pr,x)});
  gl.bindAttribLocation(pr,0,'p');gl.linkProgram(pr);gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
  ['R','T','Q','M','K','Wv','C','L','A','B'].forEach(k=>u[k]=gl.getUniformLocation(pr,k))}
-/* No WebGL on this computer: draw a simpler Zig so the screen is never empty */
-const c2=gl?null:cv.getContext('2d');
-const plain=()=>{if(!c2)return;const Q=Math.min(devicePixelRatio||1,1.5),w=Math.round(W*Q),h=Math.round(H*Q),C=i=>'rgb('+col.slice(i*3,i*3+3).map(x=>Math.round(x*255))+')';if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
- c2.setTransform(Q,0,0,Q,0,0);let g=c2.createLinearGradient(0,0,W*.4,H);g.addColorStop(0,C(0));g.addColorStop(1,C(1));c2.fillStyle=g;c2.fillRect(0,0,W,H);
- const on=cur.filter(c=>c[7]>.3),path=k=>{if(S==='rest')k*=1.55;c2.beginPath();on.forEach(c=>{const x=W/2+c[0]*m,y=H/2+c[1]*m;c2.moveTo(x+c[3]*m*k*Math.cos(c[2]),y+c[3]*m*k*Math.sin(c[2]));c2.ellipse(x,y,Math.max(1,c[3]*m*k),Math.max(1,c[4]*m*k),c[2],0,7)})};
- c2.save();c2.shadowColor=C(3);c2.shadowBlur=50*Q;c2.fillStyle=C(3);path(1);c2.fill();c2.restore();c2.save();path(1);c2.clip();
- const x0=W/2+Math.min(...on.map(c=>c[0]-c[3]))*m,x1=W/2+Math.max(...on.map(c=>c[0]+c[3]))*m,y0=H/2+Math.min(...on.map(c=>c[1]-c[4]))*m,y1=H/2+Math.max(...on.map(c=>c[1]+c[4]))*m;
- g=c2.createLinearGradient(x0,y1,x1,y0);g.addColorStop(0,C(2));g.addColorStop(.35,C(3));g.addColorStop(1,C(4));c2.fillStyle=g;c2.fillRect(x0,y0,x1-x0,y1-y0);
- if(S==='needs')G.at.forEach((q,i)=>{if(glow[i]>.02){c2.globalAlpha=glow[i];c2.fillStyle='#ffd84a';c2.fillRect(W/2+q[0]*m-G.sp/2,0,G.sp,H)}});c2.globalAlpha=1;
- c2.fillStyle='rgba(255,247,240,.8)';for(let y=Math.floor(y0/9)*9;y<y1;y+=9)for(let x=Math.floor(x0/8)*8;x<x1;x+=8){let d=9;for(const c of on){const X=x-W/2-c[0]*m,Y=y-H/2-c[1]*m,a=Math.cos(c[2]),b=Math.sin(c[2]);d=Math.min(d,Math.hypot((X*a+Y*b)/(c[3]*m),(Y*a-X*b)/(c[4]*m)))}if(d<1&&d>.84){c2.beginPath();c2.arc(x,y,1.7,0,7);c2.fill()}}c2.restore()};
 const draw=(t,dt)=>{tm=t;const goal=hex(S),snap=dt===0,k=x=>snap?1:1-Math.exp(-dt*x);
  for(let i=0;i<N;i++){const p=POSE[S](i,t),sc=S==='done'||S==='needs'?1:S==='rest'?G.big*.3:S==='listen'?G.big*(tall?1:1.08):G.big;p[0]=p[0]*sc+(S==='done'||S==='needs'?0:G.X);p[1]=p[1]*sc+(S==='done'||S==='needs'?0:G.Y);p[3]*=sc;p[4]*=sc;p[2]*=RAD;const c=cur[i];if(!c){cur[i]=p;continue}
   const f=k(3.2+((i*5)%7)*.25);let a=(p[2]-c[2])%(2*Math.PI);if(a>Math.PI)a-=2*Math.PI;if(a<-Math.PI)a+=2*Math.PI;c[2]+=a*f;[0,1,3,4,5,6,7].forEach(q=>c[q]+=(p[q]-c[q])*f)}
  if(app.classList.contains('moving')){let e=0;cur.forEach((c,i)=>{const p=POSE[S](i,t),q=S==='done'||S==='needs';if(p[7])e=Math.max(e,Math.abs(c[0]-(q?p[0]:p[0]*G.big+G.X)),Math.abs(c[1]-(q?p[1]:p[1]*G.big+G.Y)))});if(snap||e<.03||performance.now()-since>1500)app.classList.remove('moving')}
  col=col.map((x,i)=>x+(goal[i]-x)*k(2.4));glow.forEach((v,i)=>glow[i]+=((i===hot1?1:0)-v)*(snap?1:k(11)));melt+=((S==='needs'?G.r*.46:MELT[S])-melt)*k(2.4);wave+=dt*.95;
- if(!gl)return plain();if(dt>0&&dt<.1){slow+=((dt>.05?1:0)-slow)*.05;if(slow>.7&&qual>.5){qual*=.8;slow=0}}const Q=Math.min(devicePixelRatio||1,W*H>1.2e6?1:1.5)*qual,w=Math.round(W*Q),hh=Math.round(H*Q);if(cv.width!==w||cv.height!==hh){cv.width=w;cv.height=hh;gl.viewport(0,0,w,hh)}
+ if(!gl)return;if(dt>0&&dt<.1){slow+=((dt>.05?1:0)-slow)*.05;if(slow>.7&&qual>.5){qual*=.8;slow=0}}const Q=Math.min(devicePixelRatio||1,W*H>1.2e6?1:1.5)*qual,w=Math.round(W*Q),hh=Math.round(H*Q);if(cv.width!==w||cv.height!==hh){cv.width=w;cv.height=hh;gl.viewport(0,0,w,hh)}
  gl.uniform2f(u.R,W,H);gl.uniform1f(u.T,t);gl.uniform1f(u.Q,Q);gl.uniform1f(u.M,m);gl.uniform1f(u.K,melt);gl.uniform1f(u.Wv,wave);gl.uniform3fv(u.C,col);for(let i=0;i<8;i++){const g=S==='needs'&&G.at[i];LT.set(g?[g[0],g[1],G.gap,glow[i]]:[0,0,0,0],i*4)}gl.uniform4fv(u.L,LT);
  gl.uniform4fv(u.A,cur.flatMap(c=>c.slice(0,4)));gl.uniform4fv(u.B,cur.flatMap(c=>c.slice(4)));gl.drawArrays(gl.TRIANGLES,0,3)};
 let last=0,held=false;const loop=t=>{const dt=Math.min(.1,(t-last)/1000);if(dt>.02){last=t;if(!calm.matches)draw(t/1000,dt)}requestAnimationFrame(loop)};
