@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>Zig prototype</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="claude:search" content="A clickable concept prototype for Zig, a home AI with no chat window. Zig is one soft, liquid shape printed with halftone dots. It ripples while listening, pulls apart into one drop per task, lines up along the calendar, offers one shape per option when it needs a choice, with room to type or say something else, and settles into an hour-by-hour day. Interaction design study.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@700&family=Host+Grotesk:wght@400;500&display=swap">
+<style>
+/* Three kinds of text. Zig's words: 20px, plain. Labels: small and medium weight. Buttons: always a pill, always bottom right. */
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;overflow:hidden;color-scheme:light;background:#f1efea;color:#24262b;font:400 20px/1.32 "Host Grotesk","Helvetica Neue",Arial,sans-serif;letter-spacing:-.012em;display:flex;flex-direction:column;padding:12px 12px 0}
+button,input{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;border-radius:0}
+button{cursor:pointer}p,h2{margin:0;font-weight:400}
+#app{--ink:#3b4478;--pad:clamp(20px,3.6vw,48px);position:relative;flex:1;min-height:0;overflow:hidden;border-radius:18px;background:#56659a;color:#fff}
+[data-s=needs] #app{--ink:#7d2b40}[data-s=stuck] #app{--ink:#3d4149}[data-s=done] #app{--ink:#1f5a3b}
+#cv{position:absolute;inset:0;width:100%;height:100%}
+.t{position:absolute;transition:opacity .45s}
+.moving #mid,.moving #l,.moving #r,.moving #tag,.moving #picks,.moving #day,.moving #else,.moving #act{opacity:0;transition:none}
+#picks,#day{transition:opacity .45s}
+:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+/* labels */
+#title,#tag,#day time{font-size:15px;font-weight:500;letter-spacing:0;color:#ffffffd9}
+#title{left:var(--pad);top:calc(var(--pad) - 10px);line-height:40px;max-width:calc(100% - 2*var(--pad) - 60px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#title,[data-s=listen] #r{font-family:Doto,"Host Grotesk",sans-serif;font-weight:700;letter-spacing:-.02em;color:#fff}
+#title,#exit{opacity:.8}#exit:hover,#exit:focus-visible{opacity:1}
+#title{font-size:23px}[data-s=listen] #r{font-size:44px;line-height:1}
+#tag{white-space:nowrap;transform:translate(-50%,0)}
+/* buttons */
+.do{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border-radius:23px;background:#fff;color:var(--ink);font-size:17px;font-weight:500;line-height:1.1;white-space:nowrap;letter-spacing:-.005em;transition:transform .15s}
+.do:hover{transform:translateY(-2px)}.pick:hover span,.pick:focus-visible span{color:#ffd84a}.pick:focus-visible{outline:0}.pick:focus-visible span{outline:2px solid #fff;outline-offset:3px}.do:active{transform:none}
+.do.quiet{background:none;color:#fff;box-shadow:inset 0 0 0 1.5px #ffffffb0}
+.do:focus-visible{outline-color:#fff}
+.do.added,.do.added:hover{background:#bdf0b4;transform:none;cursor:default;gap:9px}.added path{stroke-dasharray:1;animation:tick .4s .1s ease-out both}@keyframes tick{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+#act{right:var(--pad);bottom:var(--pad);display:flex;gap:10px}
+#exit{right:calc(var(--pad) - 10px);top:calc(var(--pad) - 14px);width:48px;height:48px;border-radius:50%;display:grid;place-items:center}
+#exit:hover{background:#ffffff26}
+/* Zig's words */
+#l{left:var(--pad);top:calc(var(--pad) + 36px);width:270px}
+#mid{left:50%;top:17%;transform:translateX(-50%);width:max-content;max-width:min(80%,620px);text-align:center}
+#r{left:50%;transform:translateX(-50%);width:max-content;max-width:90%;text-align:center}
+/* What Zig is doing: top left, under the title. A question: centered with its answers. */
+[data-s] #mid{left:var(--pad);top:calc(var(--pad) + 36px);transform:none;text-align:left}
+[data-s=listen] #mid{top:calc(var(--pad) - 3px)}
+[data-s=needs] #mid{left:50%;transform:translateX(-50%);text-align:center}
+[data-s=needs] #mid{top:calc(var(--pad) - 8px);font-size:28px;line-height:1.3}
+[data-s=rest] #l{left:0;right:0;top:20.5%;width:auto;padding:0 20px;text-align:center;font-size:clamp(40px,5vw,64px);line-height:1.1;letter-spacing:-.025em}
+[data-s=rest] #l.note{font-size:24px}
+[data-s=rest] #r{top:79%;width:272px;transform:translate(-50%,-50%)}
+[data-s=listen] #r{top:81%;transform:translate(-50%,-50%)}
+[data-s=cal] #r{max-width:none}
+#else{left:50%;bottom:var(--pad);transform:translateX(-50%);width:min(380px,calc(100% - 40px))}
+form{display:flex;align-items:flex-end;gap:14px}
+.line{flex:1;height:44px;background:radial-gradient(circle,#fff 1.35px,#fff0 1.75px) 0 100%/6px 6px repeat-x;padding-bottom:7px;outline-offset:6px}
+.line:focus{outline:0;background-size:4px 6px}.line::placeholder{color:#fff;opacity:.72}
+.mic{width:46px;height:46px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;flex:none}
+.pick{position:absolute;transform:translate(-50%,-50%);border-radius:50%}
+.pick span{position:absolute;left:50%;top:calc(100% + 12px);translate:-50% 0;width:max-content;max-width:var(--col);font-size:20px;font-weight:500;line-height:1.2;text-align:center;border-radius:4px;transition:color .15s}.tall .pick span{font-size:18px}
+#day{margin:0;padding:0;list-style:none;position:absolute;inset:0;pointer-events:none}
+#day li{position:absolute;transform:translateY(-50%);display:flex;align-items:baseline;gap:14px;white-space:nowrap}
+#day time{width:3em;font-variant-numeric:tabular-nums}
+/* leaving */
+#leave{position:absolute;inset:0;display:grid;place-items:center;background:#15161ab8;padding:20px}
+#leave>div{width:min(430px,100%);background:#fff;color:#24262b;border-radius:24px;padding:28px}
+#leave h2{font-size:26px;line-height:1.2;letter-spacing:-.02em}#leave p{margin-top:8px;font-size:18px;color:#4c4f57}
+#leave .row{display:flex;justify-content:flex-end;gap:10px;margin-top:28px}
+#leave .do{background:#24262b;color:#fff}#leave .do.quiet{background:none;color:#24262b;box-shadow:inset 0 0 0 1.5px #24262b80}#leave .do:focus-visible{outline-color:#24262b}
+/* demo controls: outside the interface */
+#tour{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 20px;padding:10px 6px 12px;font-size:14px;letter-spacing:0;color:#575a62}
+#tour>div{display:flex;align-items:center;flex-wrap:wrap;gap:4px}#tour b{font-weight:500;margin-right:8px}
+#home{align-self:flex-end;flex:none;display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;margin:-6px 0 6px;border-radius:8px;color:#24262b;font-size:15px;font-weight:500;letter-spacing:0;text-decoration:none}#home:hover{background:#e2dfd7}
+#tour button{min-height:34px;padding:0 12px;border-radius:8px;color:#24262b}#tour button:hover{background:#e2dfd7}
+#tour [aria-pressed=true],#tour [aria-pressed=true]:hover{background:#24262b;color:#fff}
+.tall{font-size:18px}
+.tall #mid{max-width:92%}[data-s=needs] .tall #mid{font-size:24px}
+.tall #l{right:var(--pad);width:auto}
+[data-s=rest] .tall #l{top:15%}[data-s=rest] .tall #r{top:auto;bottom:40px;transform:translateX(-50%)}
+[data-s=listen] .tall #r{font-size:36px}.tall #title{font-size:23px}
+@media(max-width:360px){#app{--pad:14px}.do{font-size:15px}.tall .pick span{font-size:16px}.tall .do{padding:0 14px}}
+.tall #act{gap:8px}.tall .do{padding:0 18px}
+@media(max-width:700px){body{padding:8px 8px 0}#tour{font-size:13px;padding:6px 2px 8px}#tour b{width:100%}#tour button{padding:0 8px;min-height:32px}#tour>div{gap:0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body data-s="rest">
+<a id="home" href="zig.html"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.500 1v4.500H1M8.500 13V8.500H13M5.500 5.500L1 1M8.500 8.500L13 13"/></svg>Exit full screen</a>
+<main id="app">
+<canvas id="cv" role="img" aria-label="Zig, a soft liquid shape with printed dots"></canvas>
+<p class="t" id="title"></p>
+<div class="t" id="l" aria-live="polite"></div>
+<div class="t" id="mid" aria-live="polite" hidden></div>
+<div class="t" id="r" aria-live="polite"></div>
+<div id="picks"></div>
+<p class="t" id="tag" hidden></p>
+<ol id="day" hidden></ol>
+<div class="t" id="else" hidden></div>
+<div class="t" id="act"></div>
+<button class="t" id="exit" type="button" aria-label="Exit this task" hidden><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M1 1l14 14M15 1L1 15"/></svg></button>
+<div id="leave" role="dialog" aria-modal="true" aria-labelledby="lh" hidden><div><h2 id="lh"></h2><p id="lp"></p><div class="row" id="lr"></div></div></div>
+</main>
+<div id="tour"><div><b>Prototype controls</b><div id="nav" role="group" aria-label="Jump to a state"></div></div><span>Concept prototype. Replies are scripted.</span></div>
+<script>
+{
+if(location.search==='?embed')document.getElementById('home').remove();
+const $=i=>document.getElementById(i), calm=matchMedia('(prefers-reduced-motion: reduce)'), RAD=Math.PI/180;
+
+/* THE STORY */
+const TASK='Plan my day', SETS=[['Gym','Laundry','Take a nap'],['Gym','Laundry','Call the dentist','Bake something']];
+/* Any number of options works: each one gets its own shape */
+let round=0,CHOICE=SETS[0];
+const WORD=['','','Two','Three','Four','Five','Six','Seven','Eight','Nine'],todo=()=>4+CHOICE.length;
+let title=TASK, chose='Gym';
+const DAY=()=>[[9,1,'Answer emails'],[10,2,'Studio class'],[12,1,'Lunch'],[1,2,'Portfolio project'],[3,1,'Groceries'],[4,1,chose],[5,1,'Call Mom']];
+
+/* COLORS per state: background top, background bottom, then three colors that flow through Zig */
+const COL={
+ rest:'56659a 8a6088 ffc873 f78a78 a9a6f0', listen:'5c659a 9b5c80 ffc978 fb8391 c79ae6',
+ list:'4b5d97 7c5d8e ffc873 f78a78 a9a6f0', cal:'4b5d97 7a5a90 ffc873 f38c80 a2adf0',
+ needs:'96364f b0563a ffd15a ff6a4d ff8fb4', stuck:'50555f 66616c c3d2ea 8fa3cc a09fc4',
+ done:'2a6e55 4c7a35 ffe07a 93d47c 7fd8c0'};
+const hex=s=>COL[s].split(' ').flatMap(x=>[0,2,4].map(i=>parseInt(x.slice(i,i+2),16)/255));
+
+/* ZIG is twelve drops of liquid that melt together: x, y, angle, half length, half height, unused, unused, presence */
+const N=12; let W,H,m,tall,S='rest',G={};
+const app=$('app'), box=id=>{const e=$(id);return e.hidden||!e.childNodes.length?null:{top:e.offsetTop,bottom:e.offsetTop+e.offsetHeight}};
+/* Shapes only get the room that the words and buttons leave free */
+const place=()=>{W=app.clientWidth;H=app.clientHeight;m=Math.min(W,H);tall=W<H*1.15||(W<800&&H>480);app.classList.toggle('tall',tall);
+ const pad=parseFloat(getComputedStyle($('act')).right)||24,n=CHOICE.length;
+ G=tall?{cx:0,cy:H*.46-H/2,big:.86,day:W*.36,top:H*.2}:{cx:0,cy:-H*.02,big:1,day:Math.max(W*.5,pad+290+.3*m),top:H*.09};
+ const foot=S==='done'&&box('act')?box('act').top-16:H*.88;if(tall&&S==='done'&&box('l'))G.top=Math.max(H*.14,80+$('l').offsetHeight);G.hour=(Math.min(foot,H*.9)-G.top)/9;
+ const T=S==='needs'&&box('mid')?box('mid').bottom+(tall?32:22):H*.27,B=S==='needs'&&box('else')?box('else').top-20:H*.84,sp=W*.86/n,z=tall?.2:.14,R0=W*(tall?.385:.365)/Math.max(n,2);let R=Math.max(20,Math.min(R0,(B-T-62)/(2.4+2*z)));
+ let mid=(T+B-56)/2;$('mid').style.top='';
+ if(tall&&S==='needs'&&box('mid')&&box('else')){const q=$('mid').offsetHeight,room=box('else').top-20;R=Math.max(20,Math.min(R0,(room-76-q-46-62)/(2.4+2*z)));const top=76+Math.max(0,(room-76-(q+46+(2.4+2*z)*R+62))*.42);$('mid').style.top=top+'px';mid=top+q+46+(1.2+z)*R}
+ G.r=R/m;G.gap=Math.max(R*.42,sp-2.1*R)/m;G.sp=sp;G.at=CHOICE.map((_,i)=>[(i-(n-1)/2)*sp/m,(mid+(i%2?1:-1)*z*R-H/2)/m]);
+ G.X=G.cx/m;G.Y=G.cy/m};
+
+const MELT={rest:.06,listen:.09,list:.035,cal:.012,needs:.13,stuck:.07,done:.012};
+const mod1=(i,k)=>((i*k)%1+1)%1;
+const POSE={
+ rest:(i,t)=>{const q=mod1(i,.618),w=i*2.4;return[(.08+.17*q)*Math.sin(t*.21*(i%2?1:-1)+w)-.02,(.05+.13*q)*Math.cos(t*.17+w*1.3),w+t*.12*(i%3-1)*57,.13+.05*q,.07+.04*mod1(i,.37),0,0,1]},
+ listen:(i,t)=>{const v=Math.abs(Math.sin(t*4.6+i*1.3)*Math.sin(t*1.9+i*.7));return[(i-5.5)*.064,.014*Math.sin(t*2+i),0,.036,(.045+.15*v)*(1-.5*Math.abs(i-5.5)/5.5),0,0,1]},
+ list:(i,t)=>{const n=todo(),k=i%n;if(i>=n)return[(k-(n-1)/2)*.95/n,0,0,.02,.02,0,0,0];
+  return[(k-(n-1)/2)*.95/n,(k%2?.075:-.075)+.03*Math.sin(k*2.7)+.012*Math.sin(t*1.2+k),k*50+t*8,.36/n+.012*Math.sin(k*3.1),.3/n+.014*Math.cos(k*2.2),0,0,1]},
+ cal:(i,t)=>{const d=DAY(),u=.086;if(i>6||i===5)return[(i===5?3:0)*u,0,0,.01,.01,0,0,0];const[h,L]=d[i],x=(h<9?h+12:h)-9;
+  return[(x+L/2-4.5)*u,.006*Math.sin(t*1.3-i),0,L*u/2-.007,.085+.022*Math.sin(i*2.3)+.008*Math.sin(t*1.6-i*.8),0,0,1]},
+ /* one body: a few drops for each option, plus a liquid neck between neighbors */
+ needs:(i,t)=>{const n=CHOICE.length,g=n-1,per=Math.max(1,Math.floor((N-g)/n));
+  if(i>=N-g){const a=G.at[i-N+g],b=G.at[i-N+g+1],dx=b[0]-a[0],dy=b[1]-a[1];return[(a[0]+b[0])/2,(a[1]+b[1])/2+.006*Math.sin(t*1.1+i),Math.atan2(dy,dx)/RAD,Math.hypot(dx,dy)/2-G.r*.45,G.r*(.12+.03*Math.sin(t*1.3+i*2)),0,0,1]}
+  const o=i%n,c=G.at[o],k=Math.floor(i/n);if(k>=per)return[c[0],c[1],0,.01,.01,0,0,0];const w=k*2.1+o*1.3+t*.35*(o%2?1:-1),q=per>1?1:0;
+  return[c[0]+q*G.r*.34*Math.sin(w),c[1]+q*G.r*.28*Math.cos(w*1.1),w*40,G.r*(q?.68-.07*k:.95),G.r*((q?.54:.88)+.05*Math.sin(t*1.4+o*2+k)),0,0,1]},
+ stuck:(i,t)=>{if(i>7){const k=i-8;return[-.3+k*.2+.03*Math.sin(k*5),-.14-.05*Math.sin(k*3+1)+.008*Math.sin(t*.7+k),k*40,.022+.01*(k%2),.016,0,0,1]}
+  return[(i-3.5)*.085,.1+.012*Math.sin(i*2.6),i*13-40,.075+.02*mod1(i,.6),.026+.016*mod1(i,.4)+.003*Math.sin(t*.8+i),0,0,1]},
+ done:(i,t)=>{const d=DAY(),x=(G.day-W/2)/m;if(i>6)return[x-.1,(G.top+4.5*G.hour-H/2)/m,0,.01,.01,0,0,0];let h=0;for(let q=0;q<i;q++)h+=d[q][1];
+  const b=(tall?.085:.1)+.028*Math.sin(i*2.1+.6)+.006*Math.sin(t*1.1+i);return[x-(tall?.13:.14)+.012*Math.sin(i*1.7),(G.top+(h+d[i][1]/2)*G.hour-H/2)/m,0,b,d[i][1]*G.hour/2/m-.006,0,0,1]}
+};
+const glow=Array(8).fill(0),LT=new Float32Array(32);let hot1=-1;
+let slow=0,qual=1,cur=[],col=hex('rest'),melt=.2,wave=9,tm=0;
+
+/* THE LIQUID */
+const cv=$('cv'),gl=cv.getContext('webgl',{antialias:false,preserveDrawingBuffer:true});let u={};
+const FS=`precision highp float;uniform vec2 R;uniform float T,Q,M,K,Wv;uniform vec3 C[5];uniform vec4 L[8];uniform vec4 A[12],B[12];
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+float fb(vec2 p){return n(p)*.6+n(p*2.1+7.)*.28+n(p*4.3+3.)*.12;}
+float field(vec2 p){vec2 w=p+.045*(vec2(fb(p*3.4+T*.07),fb(p*3.4+vec2(8.,-T*.06)))-.5);float d=9.;
+ for(int i=0;i<12;i++){vec4 a=A[i],b=B[i];if(b.w<.02)continue;vec2 q=w-a.xy;float ca=cos(a.z),sa=sin(a.z);q=vec2(q.x*ca+q.y*sa,-q.x*sa+q.y*ca);
+  vec2 r=vec2(a.w,b.x)*b.w;vec2 z=pow(abs(q)/r,vec2(2.5));float k=pow(z.x+z.y,.4);float e=(k-1.)*min(r.x,r.y)*mix(1.,length(q)/max(k*min(r.x,r.y),.0001),.35);
+  float h=max(K-abs(d-e),0.)/K;d=min(d,e)-h*h*K*.25;}return d;}
+/* the flowing height map inside Zig: color and printed dots both follow it */
+/* the option being pointed at: how much this spot belongs to it */
+vec2 lit(vec2 p){float a=0.,b=9.,c=9.,g=.03;for(int i=0;i<8;i++){if(L[i].z<=0.)continue;g=L[i].z;float q=length(p-L[i].xy);if(q<b){c=b;b=q;a=L[i].w;}else c=min(c,q);}return a*vec2(smoothstep(0.,g,c-b),smoothstep(0.,.2,c-b));}
+float flow(vec2 p){float a=n(p*1.5+vec2(T*.045,1.));return n(p*1.7+1.6*vec2(a,n(p*1.7+vec2(4.,-T*.04)))+3.)*.86+n(p*3.1+7.)*.14;}
+void main(){vec2 px=vec2(gl_FragCoord.x,R.y*Q-gl_FragCoord.y)/Q;vec2 p=(px-R*.5)/M;
+ vec3 col=mix(C[0],C[1],smoothstep(-.5,.62,p.y*.75+p.x*.3+.85*(fb(p*1.1+vec2(T*.018,2.))-.5)));
+ col=mix(col,C[3],.16*smoothstep(.55,.9,fb(p*1.5+vec2(5.,-T*.02))));
+ float d=field(p),v=flow(p);
+ float bl=mix(.006,.06,smoothstep(.35,.68,fb(p*2.4+vec2(9.,T*.04))));bl=mix(bl,min(bl,.016),step(K,.05));
+ float m=smoothstep(bl*.7,-bl,d);
+ vec3 f=mix(C[2],C[3],smoothstep(.36,.56,v));f=mix(f,C[4],smoothstep(.56,.74,v));f=mix(f,vec3(1.,.93,.80),.6*smoothstep(.7,.92,v));
+ float e2=.006,g1=flow(p+vec2(-e2,-e2))-v;f*=1.+clamp(g1*4.5,-.12,.12);
+ f=mix(f,C[4],.38*smoothstep(-.07,.01,d));
+ vec2 h2=lit(p);float hi=h2.x;f=mix(f,mix(vec3(1.,.80,.16),vec3(1.,.90,.42),smoothstep(.35,.7,v)),hi);
+ col=mix(col,mix(C[3],vec3(1.,.8,.2),h2.y),(.22+.2*h2.y)*smoothstep(.16,0.,d)*(1.-m));col=mix(col,f,m);
+ vec2 z=vec2(8.,9.5);vec2 g=floor(px/z);vec2 pc=((g+.5)*z-R*.5)/M;float dc=field(pc),vc=flow(pc);
+ float in1=smoothstep(.004,-.012,dc);float rim=smoothstep(.02,.004,abs(dc+.007));
+ float iso=smoothstep(.17,.08,abs(fract(vc*9.+T*.05)-.5))*in1*smoothstep(.4,.56,fb(pc*3.2+vec2(T*.06,7.))+.06);
+ float wv=smoothstep(.09,0.,abs(length(pc)-Wv))*.9;
+ float on=max(rim*(.35+.75*fb(pc*4.+vec2(T*.1,3.))),iso*.95);on=max(on,wv*(.35+in1*.65));on=step(.4+.28*h(g),on);
+ vec2 o=(fract(px/z)-.5)*z;float ring=abs(length(o*vec2(1.32,1.))-2.9)-.85;
+ col=mix(col,mix(vec3(1.,.97,.94),vec3(.48,.17,.22),hi*in1),on*smoothstep(.55,-.45,ring)*.84);
+ col+=(h(floor(gl_FragCoord.xy)+.5)-.5)*.062;gl_FragColor=vec4(col,1.);}`;
+if(gl){const pr=gl.createProgram();[[gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'],[gl.FRAGMENT_SHADER,FS]].forEach(([k,s])=>{const x=gl.createShader(k);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(x));gl.attachShader(pr,x)});
+ gl.bindAttribLocation(pr,0,'p');gl.linkProgram(pr);gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+ ['R','T','Q','M','K','Wv','C','L','A','B'].forEach(k=>u[k]=gl.getUniformLocation(pr,k))}
+const draw=(t,dt)=>{tm=t;const goal=hex(S),snap=dt===0,k=x=>snap?1:1-Math.exp(-dt*x);
+ for(let i=0;i<N;i++){const p=POSE[S](i,t),sc=S==='done'||S==='needs'?1:S==='rest'?G.big*.3:S==='listen'?G.big*(tall?1:1.08):G.big;p[0]=p[0]*sc+(S==='done'||S==='needs'?0:G.X);p[1]=p[1]*sc+(S==='done'||S==='needs'?0:G.Y);p[3]*=sc;p[4]*=sc;p[2]*=RAD;const c=cur[i];if(!c){cur[i]=p;continue}
+  const f=k(3.2+((i*5)%7)*.25);let a=(p[2]-c[2])%(2*Math.PI);if(a>Math.PI)a-=2*Math.PI;if(a<-Math.PI)a+=2*Math.PI;c[2]+=a*f;[0,1,3,4,5,6,7].forEach(q=>c[q]+=(p[q]-c[q])*f)}
+ if(app.classList.contains('moving')){let e=0;cur.forEach((c,i)=>{const p=POSE[S](i,t),q=S==='done'||S==='needs';if(p[7])e=Math.max(e,Math.abs(c[0]-(q?p[0]:p[0]*G.big+G.X)),Math.abs(c[1]-(q?p[1]:p[1]*G.big+G.Y)))});if(snap||e<.03||performance.now()-since>1500)app.classList.remove('moving')}
+ col=col.map((x,i)=>x+(goal[i]-x)*k(2.4));melt+=((S==='needs'?G.r*.46:MELT[S])-melt)*k(2.4);wave+=dt*.95;
+ if(!gl)return;if(dt>0&&dt<.1){slow+=((dt>.05?1:0)-slow)*.05;if(slow>.7&&qual>.5){qual*=.8;slow=0}}const Q=Math.min(devicePixelRatio||1,W*H>1.2e6?1:1.5)*qual,w=Math.round(W*Q),hh=Math.round(H*Q);if(cv.width!==w||cv.height!==hh){cv.width=w;cv.height=hh;gl.viewport(0,0,w,hh)}
+ gl.uniform2f(u.R,W,H);gl.uniform1f(u.T,t);gl.uniform1f(u.Q,Q);gl.uniform1f(u.M,m);gl.uniform1f(u.K,melt);gl.uniform1f(u.Wv,wave);gl.uniform3fv(u.C,col);for(let i=0;i<8;i++){glow[i]+=((i===hot1?1:0)-glow[i])*(snap?1:k(11));const g=S==='needs'&&G.at[i];LT.set(g?[g[0],g[1],G.gap,glow[i]]:[0,0,0,0],i*4)}gl.uniform4fv(u.L,LT);
+ gl.uniform4fv(u.A,cur.flatMap(c=>c.slice(0,4)));gl.uniform4fv(u.B,cur.flatMap(c=>c.slice(4)));gl.drawArrays(gl.TRIANGLES,0,3)};
+let last=0,held=false;const loop=t=>{const dt=Math.min(.1,(t-last)/1000);if(dt>.02){last=t;if(!calm.matches)draw(t/1000,dt)}requestAnimationFrame(loop)};
+
+/* THE WORDS */
+const btn=(t,f,quiet)=>{const b=document.createElement('button');b.type='button';b.className=quiet?'do quiet':'do';b.textContent=t;b.onclick=f;return b};
+const say=(id,lines)=>$(id).replaceChildren(...lines.map(x=>{const p=document.createElement('p');p.textContent=x;return p}));
+/* Every action lives bottom right, main one last */
+const acts=(...a)=>$('act').replaceChildren(...a.map(x=>btn(...x)));
+let since=0,saved=false;
+/* The pill stays where it was clicked and shows that it worked */
+const added=()=>{const[no,b]=$('act').children,w=b.offsetWidth;b.style.minWidth=w+'px';b.className='do added';b.onclick=null;b.setAttribute('aria-disabled','true');b.innerHTML='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M3 9.500l4 4L15 5"/></svg>Added';const d=btn('Done',go.rest);no.replaceWith(d);d.focus({preventScroll:true})};
+const NAV=[['rest','Resting'],['listen','Listening'],['list','Reading'],['cal','Checking'],['needs','Needs you'],['stuck','Stuck'],['done','Done']];
+$('nav').innerHTML=NAV.map(([k,t])=>`<button type="button" id="s-${k}">${t}</button>`).join('');
+let timer,next;
+const later=(f,ms)=>{next={f,ms,at:performance.now()};timer=setTimeout(f,ms)};
+const hold=()=>{if(next){clearTimeout(timer);next.ms-=performance.now()-next.at;held=true}}, resume=()=>{if(held&&next){held=false;later(next.f,Math.max(600,next.ms))}};
+const REST=['cv','title','l','mid','r','picks','tag','day','else','act','exit'];
+const shut=()=>{$('leave').hidden=true;REST.forEach(k=>$(k).inert=false)};
+const back=()=>{shut();resume();$('exit').focus()};
+$('exit').onclick=()=>{if(saved)return go.rest();hold();const d=S==='done';$('lh').textContent=d?'Leave without adding this?':'Stop planning your day?';$('lp').textContent=d?"This plan won't be saved to your calendar.":'Nothing will be added to your calendar.';
+ $('lr').replaceChildren(btn(d?'Yes, leave':'Yes, stop',()=>go.rest(),1),btn(d?'Go back':'Keep going',back));$('leave').hidden=false;REST.forEach(k=>$(k).inert=true);$('lr').lastChild.focus()};
+$('leave').onkeydown=e=>{if(e.key==='Escape')back()};
+const spot=()=>{$('picks').replaceChildren(...(S==='needs'?CHOICE:[]).map((c,i)=>{const e=document.createElement('button'),t=document.createElement('span');e.type='button';e.className='pick';t.textContent=c;e.append(t);
+  e.style.left=W/2+G.at[i][0]*m+'px';e.style.top=H/2+G.at[i][1]*m+'px';e.style.width=e.style.height=G.r*2.2*m+'px';e.style.setProperty('--col',G.sp-6+'px');e.onclick=()=>pick(c);const on=v=>()=>{hot1=v;if(calm.matches)draw(3,0)};e.onpointerenter=e.onfocus=on(i);e.onpointerleave=e.onblur=on(-1);return e}));
+ const under=H/2+G.cy+.165*m*G.big;$('tag').style.left=W/2+G.cx-2.5*.086*G.big*m+'px';$('tag').style.top=under+4+'px';
+ $('r').style.left=S==='cal'?Math.min(W/2+3*.086*G.big*m,W-(tall?86:150))+'px':'';$('r').style.width=S==='cal'&&tall?'150px':'';$('r').style.top=S==='cal'?under+'px':S==='list'?H/2+G.cy+.235*m*G.big+'px':'';
+ $('day').replaceChildren();let y=G.top;DAY().forEach(([h,n,t])=>{const li=document.createElement('li'),a=document.createElement('time'),b=document.createElement('span');a.textContent=h+':00';b.textContent=t;li.append(a,b);li.style.left=G.day+(tall?18:34)+'px';li.style.top=y+n*G.hour/2+'px';$('day').append(li);y+=n*G.hour})};
+const set=s=>{clearTimeout(timer);next=null;held=false;saved=false;shut();S=s;hot1=-1;wave=0;since=performance.now();app.classList.add('moving');document.body.dataset.s=s;say('l',[]);say('r',[]);acts();$('title').textContent=s==='rest'||s==='listen'?'':title;$('mid').hidden=!['listen','list','cal','needs','stuck'].includes(s);$('else').hidden=s!=='needs';$('exit').hidden=s==='rest';$('l').className='t';$('tag').hidden=true;$('day').hidden=s!=='done';
+ place();spot();NAV.forEach(([k])=>$('s-'+k).setAttribute('aria-pressed',k===s));if(calm.matches||!last)draw(3,0)};
+const DOTS='<svg aria-hidden="true" width="24" height="26" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="8.5" y="2" width="7" height="13" rx="3.5" fill="currentColor"/><path d="M4 12c0 10.500 16 10.500 16 0M12 20v4"/></svg>';
+/* Type or talk: the same line is used to start and to answer */
+const field=(box,id,label,hint,max,send,speak)=>{$(box).innerHTML=`<form><input class="line" id="${id}" type="text" maxlength="${max}" autocomplete="off" aria-label="${label}" placeholder="${hint}"><button class="mic" type="button" aria-label="Say it out loud (simulated)">${DOTS}</button></form>`;
+ $(box).querySelector('form').onsubmit=e=>{e.preventDefault();send($(id).value.trim())};$(box).querySelector('.mic').onclick=speak};
+const go={
+ rest(){title=TASK;if(S==='done')CHOICE=SETS[++round%SETS.length];set('rest');say('l',["What's up, Sicily?"]);
+  field('r','task','Ask Zig','ask Zig',40,v=>{if(v&&!/plan|day|today|schedule|to.?do/i.test(v)){$('l').className='t note';return say('l',['This demo can only plan your day so far. Try "Plan my day."'])};title=v?v[0].toUpperCase()+v.slice(1):TASK;go.list()},go.listen)},
+ listen(){set('listen');say('mid',['Listening...']);say('r',['']);const w=TASK.split(' ');let i=0;const f=()=>{if(i<w.length){say('r',[w.slice(0,++i).join(' ')]);later(f,480)}else later(go.list,900)};later(f,1100)},
+ list(){set('list');say('mid',['Reading your to-do list...']);later(()=>{say('r',[WORD[todo()]+' things to do.']);later(go.cal,2600)},1700)},
+ cal(){set('cal');say('mid',['Checking your calendar...']);later(()=>{$('tag').hidden=false;$('tag').textContent='class at 10:00';later(()=>{say('r',['One hour is still open, at\u00a04:00.']);later(go.needs,2400)},1500)},1500)},
+ needs(){set('needs');say('mid',['What should go at 4:00?','You only have time for one.']);
+  field('else','other','Tell Zig something else','or tell Zig something else',26,v=>v?pick(v[0].toUpperCase()+v.slice(1)):$('other').focus(),()=>{const w='Go for a walk'.split(' ');let i=0;$('other').value='';$('other').placeholder='listening (simulated)';const f=()=>{if(i<w.length){$('other').value=w.slice(0,++i).join(' ');later(f,420)}else later(()=>pick('Go for a walk'),800)};later(f,900)});place();spot()},
+ stuck(){set('stuck');say('mid',["I can't open your calendar.",'Nothing has changed.']);acts(['Leave it for now',go.rest,1],['Try again',go.cal])},
+ done(){set('done');const rest=CHOICE.filter(c=>c!==chose).map((c,i)=>i?c.toLowerCase():c),left=(rest.length>1?rest.slice(0,-1).join(', ')+' and '+rest.at(-1):rest[0])+' can wait until tomorrow.';
+  say('l',tall?[left]:["Here's your day.",left]);acts(['Not right now',go.rest,1],['Add to my calendar',()=>{saved=true;say('l',["It's on your calendar."]);added()}]);place();spot();if(calm.matches)draw(3,0)}
+};
+const pick=c=>{chose=c;go.done()};
+NAV.forEach(([k])=>$('s-'+k).onclick=()=>go[k]());
+new ResizeObserver(()=>{place();spot();if(calm.matches)draw(3,0)}).observe(app);document.fonts?.ready.then(()=>{place();spot()});
+place();go.rest();requestAnimationFrame(loop);
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({v:$('task')?.value}));const redo=d=>{if(d?.v&&$('task'))$('task').value=d.v};hot?.ready?hot.ready(redo):redo(hot?.data);
+}
+</script>
+</body>
+</html>
