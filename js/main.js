@@ -506,12 +506,20 @@ if (arts.length) {
 (() => {
   const vids = document.querySelectorAll('video[data-cover-video]');
   if (!vids.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+  const onScreen = new Set();
+  const play = (v) => v.play().catch(() => {});
   const io = new IntersectionObserver((es) => es.forEach((e) => {
     const v = e.target;
-    if (e.isIntersecting) { if (v.preload === 'none') { v.preload = 'auto'; v.load(); } v.play().catch(() => {}); }
-    else v.pause();
+    if (e.isIntersecting) { onScreen.add(v); if (v.preload === 'none') { v.preload = 'auto'; v.load(); } play(v); }
+    else { onScreen.delete(v); v.pause(); }
   }), { threshold: 0.25 });
   vids.forEach((v) => io.observe(v));
+  // iPhones in Low Power Mode refuse to autoplay until the visitor touches the page, and pause
+  // clips when the tab is left: try the ones on screen again on a touch and on coming back.
+  const retry = () => { if (!document.hidden) onScreen.forEach((v) => { if (v.paused) play(v); }); };
+  ['touchend', 'click'].forEach((t) => document.addEventListener(t, retry, { passive: true }));
+  document.addEventListener('visibilitychange', retry);
+  window.addEventListener('pageshow', retry);
 })();
 
 // Page fade-in for every page: [data-reveal] blocks fade up (see style.css). Blocks on screen
